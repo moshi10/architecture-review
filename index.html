@@ -820,6 +820,36 @@
       details[open] > summary {
         margin-bottom: 18px;
       }
+      .label { display: inline-block; border-radius: 999px; padding: 2px 8px; background: var(--pale); color: var(--green); font-size: 11px; font-weight: 700; white-space: nowrap; }
+      .label.hope { background: var(--blush); color: #8a432d; }
+      .label.hypothesis { background: #f4edd9; color: #705720; }
+      .label.open { background: #edf0ef; color: var(--muted); }
+      .compact-list { margin: 8px 0 0; padding-left: 1.35em; }
+      .compact-list li { margin: 5px 0; }
+      .section-intro { max-width: 820px; color: var(--muted); }
+      .subhead { margin: 30px 0 12px; }
+      .matrix-wrap { overflow-x: auto; border-radius: 18px; }
+      .matrix { min-width: 760px; }
+      .matrix th { width: auto; }
+      .matrix td:nth-child(2) { width: auto; }
+      .matrix thead th { background: var(--green); color: white; }
+      .matrix code, .source-note code { overflow-wrap: anywhere; }
+      .code-ref { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12px; overflow-wrap: anywhere; }
+      .candidate { margin-top: 18px; }
+      .candidate .flow { max-width: 740px; margin: 18px auto; }
+      .candidate .fork { grid-template-columns: repeat(3, 1fr); }
+      .candidate .card { padding: 18px; }
+      .candidate ul { margin: 6px 0 0; padding-left: 1.3em; }
+      .candidate li { margin: 4px 0; }
+      .evidence { border-left: 4px solid var(--clay); }
+      .evidence p { margin-bottom: 8px; }
+      .evidence p:last-child { margin-bottom: 0; }
+      .source-list { margin: 8px 0 0; padding-left: 1.4em; font-size: 13px; }
+      .source-list li { margin: 5px 0; }
+      .source-list a { color: var(--green); }
+      @media (max-width: 760px) { .candidate .fork { grid-template-columns: 1fr; } }
+      @media (max-width: 520px) { .matrix, .matrix tbody, .matrix tr, .matrix th, .matrix td { display: table-cell; width: auto !important; } .matrix { display: table; } .matrix tbody { display: table-row-group; } .matrix tr { display: table-row; } .matrix th, .matrix td { padding: 10px; } }
+      @media print { .matrix-wrap { overflow: visible; } .matrix { min-width: 0; } details { break-inside: avoid; } }
     </style>
   </head>
   <body>
@@ -827,598 +857,170 @@
     <div class="page">
       <header>
         <div class="brand">AmiLoop <span aria-hidden="true">✳</span></div>
-        <span class="tag">友人への設計レビュー用・検討中</span>
+        <span class="tag">アーキテクチャレビュー用・検討中</span>
       </header>
       <main>
         <div class="hero">
           <div>
             <p class="eyebrow">Architecture review / discussion draft</p>
-            <h1>AmiLoopの構成見直し</h1>
-            <p class="lead">
-              Next.jsの一体構成を見直し、フロントエンドとバックエンドを分離したいと考えています。責務を明確にし、検索流入・PDFの安全性・独立リリースを両立するための相談です。
-            </p>
-            <p class="muted">技術選定と移行方法は未決定です。</p>
+            <h1>AmiLoopの初回公開前にAPIを分けるべきか</h1>
+            <p class="lead">作品詳細ページとAPIは、それぞれ「誰がこの作品を見られるか」を判定しています。今のNext.js内で判定を共通化すれば十分か、APIを独立させる理由があるかを検討します。</p>
+            <p class="muted">調査対象：アプリのソース <span class="code-ref">04379d2</span>。本番の稼働状況と性能は未確認。</p>
           </div>
-          <aside aria-label="公開初期の費用の希望と相談の中心" class="hero-note">
-            <span class="mini-label">公開初期の本番インフラ費</span>
-            <strong class="budget-amount">月3,000円<small>程度が理想・上限ではない</small></strong>
-            <p class="budget-caveat">
-              DBを24時間稼働させる初期試算の約3,600円も許容します。試算は実測や保証ではありません。ドメイン代・税・決済手数料は別です。
-            </p>
+          <aside class="hero-note" aria-label="レビューの焦点">
+            <span class="mini-label">今回の判断</span>
+            <strong>公開までに直す範囲と<br>APIを分ける条件</strong>
+            <p>公開状態の変更を反映できるか、PDFの取得権を守れるか、一人で運用できるかを基準に比較する。</p>
             <div aria-hidden="true" class="budget-divider"></div>
-            <p>構造の見通しと独立リリースも重視。技術・移行方法は未決定です。</p>
+            <p>公開初期の本番インフラ費は月3,000円程度が理想。固定上限ではない。</p>
           </aside>
         </div>
-        <nav aria-label="この資料の目次">
-          <ul class="contents">
-            <li><a href="#questions">レビューしてほしいこと</a></li>
-            <li><a href="#service">サービス</a></li>
-            <li><a href="#capabilities">現行でできること</a></li>
-            <li><a href="#why">見直す理由</a></li>
-            <li><a href="#structure">構成の比較</a></li>
-            <li><a href="#infrastructure">インフラと月額</a></li>
-            <li><a href="#requirements">守りたい条件</a></li>
-            <li><a href="#tradeoffs">判断の難所</a></li>
-          </ul>
-        </nav>
-        <section aria-labelledby="questions-title" id="questions">
-          <div class="section-head">
-            <div>
-              <span class="num">01 / YOUR REVIEW</span>
-              <h2 id="questions-title">ここをレビューしてほしい</h2>
-            </div>
-            <p>優先順位や見落としも含め、率直な意見をお願いします。</p>
-          </div>
-          <div class="questions">
-            <div class="question">
-              <span class="qnum">01</span>
-              <h3>責務の境界は自然ですか？</h3>
-              <p>作品詳細の閲覧判定を一箇所に集めるなら、どこがよさそうでしょうか。</p>
-            </div>
-            <div class="question">
-              <span class="qnum">02</span>
-              <h3>公開ページの作り方は？</h3>
-              <p>検索で読めるHTMLと「開けば最新」、非公開化の反映をどう両立しますか。</p>
-            </div>
-            <div class="question">
-              <span class="qnum">03</span>
-              <h3>独立リリースの境界は？</h3>
-              <p>API互換性、変更の展開順、同一origin・別originの判断で気になる点はありますか。</p>
-            </div>
-            <div class="question">
-              <span class="qnum">04</span>
-              <h3>費用の増え方は妥当ですか？</h3>
-              <p>初期試算や成長時の費用に見落としはありますか。</p>
-            </div>
-            <div class="question">
-              <span class="qnum">05</span>
-              <h3>最初に検証すべきリスクは？</h3>
-              <p>
-                認証、購入者PDF、画像アップロード、決済を含め、早めに確かめるべき部分はどこですか。
-              </p>
-            </div>
-          </div>
-        </section>
-        <section aria-labelledby="service-title" id="service">
-          <div class="section-head">
-            <div>
-              <span class="num">02 / SERVICE</span>
-              <h2 id="service-title">AmiLoopとは</h2>
-            </div>
-            <p>編み物の「作ったもの」と「作り方」をつなぐサービスです。</p>
-          </div>
+        <nav aria-label="この資料の目次"><ul class="contents">
+          <li><a href="#background">1 背景・目的</a></li><li><a href="#current">2 現行構成</a></li>
+          <li><a href="#issues">3 現状の課題</a></li><li><a href="#functional">4 機能要件</a></li>
+          <li><a href="#nonfunctional">5 非機能要件</a></li><li><a href="#candidates">6 構成候補</a></li>
+          <li><a href="#comparison">7 比較</a></li><li><a href="#review">8 相談事項</a></li><li><a href="#appendix">補足</a></li>
+        </ul></nav>
+
+        <section id="background" aria-labelledby="background-title">
+          <div class="section-head"><div><span class="num">01 / CONTEXT</span><h2 id="background-title">背景：まず作品を公開し、販売は後から検証する</h2></div><p>公開の順序を踏まえ、今どこまで構成を変える必要があるかを考える。</p></div>
           <div class="intro-grid">
-            <div class="card">
-              <span aria-hidden="true" class="icon">作</span>
-              <h3>作品を見せる</h3>
-              <p>写真や使用した糸・針を記録し、参照した編み図を紹介する。</p>
-            </div>
-            <div class="card">
-              <span aria-hidden="true" class="icon">図</span>
-              <h3>編み図を届ける</h3>
-              <p>無料配布・有料販売が可能。公開初期は無料配布による集客を優先する。</p>
-            </div>
-            <div class="card">
-              <span aria-hidden="true" class="icon">探</span>
-              <h3>検索から見つける</h3>
-              <p>公開作品・編み図へのGoogle自然検索からの流入を目指す。</p>
-            </div>
+            <div class="card"><h3>1. AmiLoopで扱うもの</h3><p>利用者が編んだものを写真や制作情報とともに「作品」として残す。使った編み図があれば作品から辿れる。サービス全体では、作者本人による編み図の無料配布・有料販売も扱う。</p></div>
+            <div class="card"><h3>2. 最初に公開するもの</h3><p>まず作品の投稿と公開・共有を始める。共有URLを受け取った人はログインせずに作品、制作情報、編み図の出典を読める。有料編み図の販売・購入・決済は初回公開に含めず、協力作家と後から検証する。</p></div>
+            <div class="card"><h3>3. 今、構成を相談する理由</h3><p>現行コードでは、作品を誰に見せるかを詳細ページとAPIがそれぞれ判定する。公開前にこの判定を共通化したい。そのためにNext.js内を直せば足りるか、APIを独立させる必要があるかを判断したい。</p></div>
           </div>
+          <p class="source-note"><span class="label">文書で確認</span> 事業・公開順序はアプリの <span class="code-ref">docs/product/concept.md</span> と <span class="code-ref">docs/product/roadmap.md</span> に基づく。初回公開の実際の設定・提供状態は未確認。</p>
+          <div class="example" style="margin-top:18px"><p><strong>この章の結論：</strong>初回公開に必要な作品の表示とアクセス制御を安全に整える。そのための変更をNext.js内で行うか、API分離まで進めるかが今回の相談事項。</p></div>
         </section>
-        <section aria-labelledby="capabilities-title" id="capabilities">
-          <div class="section-head">
-            <div>
-              <span class="num">03 / CURRENT FEATURES</span>
-              <h2 id="capabilities-title">現行でできること</h2>
-            </div>
-            <p>
-              実装中の画面・API・権限判定から確認できた範囲です。ここをほぼ保って基盤を刷新したいです。
-            </p>
+
+        <section id="current" aria-labelledby="current-title">
+          <div class="section-head"><div><span class="num">02 / AS IS</span><h2 id="current-title">現行：Next.jsとAPIが同じWorkerで動く</h2></div><p>ソースとstaging設定で確認できた構成。production設定は未確認。</p></div>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>領域</th><th>現在の実装・責務</th><th>主な依存</th></tr></thead><tbody>
+            <tr><th>画面</th><td>Next.js App Router / React。公開詳細ページはサーバーでDBを読み、会員状態に応じて描画する。</td><td>better-auth、Prisma、機能別lib</td></tr>
+            <tr><th>API・業務処理</th><td>Next.js route handler。入力、認証・認可、購入・取得、アップロード、運営操作を処理する。OpenAPIからクライアント型を生成。</td><td>Prisma、Stripe、R2、Email</td></tr>
+            <tr><th>データ・認証</th><td>PostgreSQL / Prisma。stagingはNeon。セッションはbetter-auth。</td><td>DATABASE_URL、OAuth</td></tr>
+            <tr><th>実行・ファイル</th><td>OpenNextで単一Cloudflare Workerへ配信。公開画像・非公開PDF・増分キャッシュは用途別R2。Imagesで画像変換、Emailでメール送信。</td><td>Worker bindings、Cron</td></tr>
+          </tbody></table></div>
+          <div class="diagram-pair" style="margin-top:18px">
+            <figure><figcaption>作品詳細を読む2つの経路</figcaption><p class="fig-note">詳細ページはAPIを経由せずにDBを読む。両方の入口に閲覧判定がある。</p><div class="flow" role="img" aria-label="作品詳細ページとGET APIはそれぞれPrismaで作品を読み、閲覧可否を判定する。ブロック判定関数は共通。"><div class="node">ブラウザ・検索エンジン</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong"><strong>Next.js / OpenNext</strong><small>同一デプロイ単位</small></div><div class="arrow" aria-hidden="true">↓</div><div class="fork"><div class="node"><strong>ページ</strong><small>DB読取・閲覧判定 → HTML</small></div><div class="node"><strong>API route</strong><small>DB読取・閲覧判定 → JSON</small></div></div><div class="arrow" aria-hidden="true">↓</div><div class="node warm"><strong>共通の依存先</strong><small>Prisma / PostgreSQL・ブロック判定関数</small></div></div></figure>
+            <figure><figcaption>ステージング環境の実行構成</figcaption><p class="fig-note">同じWorkerが画面・APIのリクエストと定期処理を受け持つ。</p><div class="flow" role="img" aria-label="Cloudflare Access経由のリクエストとCronを単一Workerが受け、Neon、公開画像R2、非公開PDF R2、キャッシュR2、Images、Email、Google OAuth、Stripeに接続する"><div class="fork"><div class="node">閲覧者<small>Cloudflare Access経由</small></div><div class="node">Cron<small>毎日・5分ごと</small></div></div><div class="arrow" aria-hidden="true">↓</div><div class="node strong"><strong>Cloudflare Worker</strong><small>画面・API・退会処理・R2削除の再試行</small></div><div class="arrow" aria-hidden="true">↓</div><div class="fork"><div class="node warm"><strong>Neon</strong><small>PostgreSQL</small></div><div class="node warm"><strong>R2 × 3用途</strong><small>画像・PDF・cache</small></div></div><div class="node"><strong>外部連携</strong><small>Images / Email / Google OAuth / Stripe</small></div></div></figure>
           </div>
-          <div class="example">
-            <p>
-              利用例：公開作品を検索し、使用した編み図へ移動。会員登録後、無料編み図を入手してPDFを読む。
-            </p>
-          </div>
+          <h3 class="subhead">データと外部処理の境界</h3>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>処理</th><th>現在の入口から保存先まで</th><th>構成上の意味</th></tr></thead><tbody>
+            <tr><th>作品の公開</th><td>ページ・APIが <span class="code-ref">Project</span> をPrisma経由で取得。作者、公開状態、運営非表示、ブロック関係を判定。</td><td>HTMLとJSONに同じ公開規則が必要。</td></tr>
+            <tr><th>画像・PDF</th><td>アップロードAPIが <span class="code-ref">UploadAsset</span> に所有者とkeyを記録し、R2へ保存。PDFは別APIが取得権を確認して返す。</td><td>ファイル本体・DB参照・削除処理が連動する。</td></tr>
+            <tr><th>取得・決済</th><td>無料claimまたはStripe Checkoutから <span class="code-ref">PatternPurchase</span> を付与。有料分は注文・売上を別モデルで管理。</td><td>画面表示ではなくサーバー側の権利状態がPDFアクセスを決める。</td></tr>
+            <tr><th>定期処理</th><td>WorkerのCronが退会purgeとR2削除の再試行を実行。編み図更新通知は認証付き内部APIを用意。</td><td>APIを分ける場合はスケジュールと処理主体も移す必要がある。</td></tr>
+          </tbody></table></div>
+          <p class="source-note">出典：<span class="code-ref">package.json</span>、<span class="code-ref">wrangler.jsonc</span>、<span class="code-ref">worker.ts</span>、<span class="code-ref">docs/operations/environment-architecture.md</span>。Cloudflare Access、Neon、Stripeはstagingの記述であり、本番構成を断定しない。</p>
+        </section>
+
+        <section id="issues" aria-labelledby="issues-title">
+          <div class="section-head"><div><span class="num">03 / PROBLEMS</span><h2 id="issues-title">課題：閲覧規則と周辺処理の変更が複数箇所に及ぶ</h2></div><p>確認したコードと、そこから想定する影響を分ける。</p></div>
           <div class="capability-grid">
-            <div class="card">
-              <h3>作品を探す・記録する</h3>
-              <p>
-                公開作品の閲覧・検索、作品写真や使用素材の記録、下書き・公開、編み図や外部出典の紐付け。
-              </p>
-            </div>
-            <div class="card">
-              <h3>編み図を探す・配布する</h3>
-              <p>
-                公開編み図の閲覧、編み図の作成・編集・公開。公開時は紹介文・画像・カテゴリ・PDFなどが必要。
-              </p>
-            </div>
-            <div class="card">
-              <h3>保存・無料入手・PDF</h3>
-              <p>
-                作品・編み図の保存、無料編み図の入手、ライブラリでの管理。PDFの取得権は保存とは別。
-              </p>
-            </div>
-            <div class="card">
-              <h3>アカウントと安心のための操作</h3>
-              <p>プロフィール、通知、通報・ブロック、アカウント削除申請・復元。</p>
-            </div>
-            <div class="card">
-              <h3>現行の有料販売</h3>
-              <p>有料購入、注文履歴、販売資格の確認、売上・受取設定（Stripe Connect）。</p>
-            </div>
-            <div class="card">
-              <h3>運営による対応</h3>
-              <p>通報対応、投稿や外部出典の非表示・復旧、対応履歴、事業者情報の審査。</p>
-            </div>
+            <div class="card evidence"><h3>作品詳細の閲覧判定が2経路にある</h3><p><span class="label">確認済み</span> <span class="code-ref">app/projects/[id]/page.tsx</span> はPrismaで取得し、公開・非表示・所有者・管理者・ブロックを判定。<span class="code-ref">app/api/projects/[id]/route.ts</span> のGETも同種の取得と判定を行う。</p><p><span class="label hypothesis">課題・影響</span> 規則の変更時に両経路の修正と確認が必要。片側だけ変更すれば画面とAPIの表示範囲がずれ得る。例えば、作者が作品を非公開にした後、匿名の閲覧者には両方が404を返すかを確認する。</p></div>
+            <div class="card evidence"><h3>編み図詳細にも表示と取得権の境界がある</h3><p><span class="label">確認済み</span> <span class="code-ref">app/patterns/[id]/page.tsx</span> と <span class="code-ref">app/api/patterns/[id]/route.ts</span> に公開・非表示・ブロック判定がある。ページは購入権と販売資格も取得。PDFは別の共通処理 <span class="code-ref">lib/patterns/pattern-pdf-delivery.ts</span> が認可する。</p><p><span class="label hypothesis">課題・影響</span> 公開情報と購入者向け情報を横断的に変更する際、複数入口の一貫性を確認する必要がある。PDF認可は既に共通化されており、全規則が重複しているわけではない。</p></div>
+            <div class="card evidence"><h3>画面とAPIのリリース単位が同じ</h3><p><span class="label">確認済み</span> <span class="code-ref">worker.ts</span> はOpenNextのfetchと定期処理を同じWorkerに載せ、<span class="code-ref">package.json</span> の <span class="code-ref">cf:deploy</span> はそのWorkerをデプロイする。</p><p><span class="label hypothesis">課題・影響</span> 画面だけ・APIだけの独立反映は現構成ではできない。一方、単一リリースなので画面とAPIの版ずれは管理しやすい。</p></div>
+            <div class="card evidence"><h3>公開コンテンツのSEO設計が十分に見えない</h3><p><span class="label">確認済み</span> <span class="code-ref">app/layout.tsx</span> に共通metadataがある。作品・編み図詳細には個別のmetadata生成がなく、<span class="code-ref">app/sitemap.ts</span> も見当たらない。</p><p><span class="label hypothesis">課題・影響</span> 個別タイトル・説明・発見経路の設計余地がある。検索順位やクロール状況への実影響は未測定。</p></div>
+            <div class="card evidence"><h3>認証と通信の前提が同一originに寄っている</h3><p><span class="label">確認済み</span> <span class="code-ref">lib/auth/auth-security.ts</span> はDomainを指定しないhost-only Cookieを用い、<span class="code-ref">lib/security/request-origin.ts</span> は独自APIの変更要求でOriginの完全一致を求める。<span class="code-ref">middleware.ts</span> はAPIとセッションCookie付き応答を <span class="code-ref">private, no-store</span> にする。</p><p><span class="label hypothesis">分離時の影響</span> 別originのブラウザ通信へ変えると既存前提をそのまま使えない。認証をブラウザとサーバー描画のどちらで引き継ぐか、CSRF/CORSとcacheを一緒に設計する必要がある。</p></div>
+            <div class="card evidence"><h3>DBとR2にまたがる後始末がある</h3><p><span class="label">確認済み</span> アップロードは <span class="code-ref">UploadAsset</span> で所有者を記録し、部分失敗時の削除は <span class="code-ref">R2DeletionTask</span> に登録してCronで再試行する。一方、成功後にフォーム保存をせず離脱したファイルの定期回収は未実装。</p><p><span class="label hypothesis">分離時の影響</span> アップロード、DB参照、ファイル削除を別サービスに分けるほど、失敗時の所有者と再試行経路を明示する必要がある。孤立ファイルの回収は分離の有無と別に残る課題。</p></div>
           </div>
-          <h3 class="roles-title">利用者別に見ると</h3>
-          <table class="tradeoff">
-            <tbody>
-              <tr>
-                <th scope="row">未登録</th>
-                <td>公開作品・編み図・作者プロフィールを閲覧、キーワード検索。</td>
-                <td>保存、投稿、入手、PDF閲覧にはログインが必要です。</td>
-              </tr>
-              <tr>
-                <th scope="row">会員</th>
-                <td>保存、無料編み図の入手、ライブラリ、通知、通報・ブロック。</td>
-                <td>PDFは作者または有効な取得権がある場合。投稿にはユーザー名の設定が必要です。</td>
-              </tr>
-              <tr>
-                <th scope="row">作者（会員）</th>
-                <td>自分の作品・編み図を下書き／公開で作成・編集。編み図PDFを確認。</td>
-                <td>公開条件を満たす必要があり、有料販売には追加の販売資格が必要です。</td>
-              </tr>
-              <tr>
-                <th scope="row">運営</th>
-                <td>通報対応、対象の非表示・復旧、対応履歴と販売者情報の審査。</td>
-                <td>管理者権限が必要。一部の機微な操作では直前の再認証を求めます。</td>
-              </tr>
-            </tbody>
-          </table>
-          <p class="source-note">
-            この章はリポジトリの画面・API・権限処理から整理したものです。本番環境での稼働状況や決済サービスの接続状態は確認していません。
-          </p>
+          <p class="source-note"><span class="label hypothesis">維持時の懸念</span> 機能追加に伴い、ページ・API・外部連携をまたぐ変更箇所が増える可能性がある。まず内部の共通化で解消できる範囲を評価する。</p>
         </section>
-        <section aria-labelledby="why-title" id="why">
-          <div class="section-head">
-            <div>
-              <span class="num">04 / MOTIVATION</span>
-              <h2 id="why-title">なぜ見直すのか</h2>
-            </div>
-            <p>問題の出発点は、画面とデータ処理の境界が見えにくいことです。</p>
-          </div>
-          <div class="reason">
-            <div>
-              <h3>いまの具体例：作品詳細</h3>
-              <p>
-                Next.jsのページがPrismaで作品を読み、閲覧できる人かどうかを判定します。作品取得APIにも同種の判定があります。画面とAPIの規則がずれない構造にしたいです。
-              </p>
-            </div>
-            <div>
-              <h3>目指したい状態</h3>
-              <p>
-                現行の基本機能を維持しつつ、フロントは表示と操作、バックは認証・認可・業務規則・永続化という責務を説明しやすくする。両者を別々にリリースできることも希望です。
-              </p>
-            </div>
+
+        <section id="functional" aria-labelledby="functional-title">
+          <div class="section-head"><div><span class="num">04 / FUNCTIONAL</span><h2 id="functional-title">機能要件：公開閲覧と権利付き配信を両立する</h2></div><p>初回公開の範囲と、実装済み・将来の範囲を分ける。</p></div>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>利用者・機能</th><th>初回公開で必要</th><th>後段・将来</th></tr></thead><tbody>
+            <tr><th>匿名閲覧者</th><td>公開作品のURL、一覧、制作情報・出典の閲覧。既存検索を活用。公開状態の変更を反映する。</td><td>検索・推薦の拡張。</td></tr>
+            <tr><th>会員・投稿者</th><td>作品登録・編集、公開範囲、画像、任意の編み図出典。既存の保存機能を活用。本人のみ下書きを編集。</td><td>フォロー、コメント、作品単位の詳しい進捗。</td></tr>
+            <tr><th>編み図作者・取得者</th><td>有料販売は初回公開で提供しない。既存実装には編み図作成、無料claim、ライブラリ、認可付きPDF配信がある。</td><td>協力作家による少数の有料販売。決済、取得権、返金、売上、販売者審査を運用ごと検証。</td></tr>
+            <tr><th>運営</th><td>権利侵害等の連絡受付、通報対応、公開制御。管理操作は管理者に限定。</td><td>販売規模に応じた審査・返金・送金の運用強化。</td></tr>
+          </tbody></table></div>
+          <h3 class="subhead">権限を決める状態は用途ごとに異なる</h3>
+          <div class="reason"><div><h3>公開ページと投稿操作</h3><p>公開作品・編み図は匿名でも閲覧できる。下書きや非表示は所有者・管理者の扱いを分け、投稿・編集ではログインと所有権を確認する。投稿にはユーザー名の設定が必要。運営の重要操作には直前認証も要求する。</p></div><div><h3>入手済み編み図のPDF</h3><p>無料でもclaim後に <span class="code-ref">PatternPurchase.status = ACTIVE</span> が必要。有料はStripe Webhookの処理後に取得権が付与される。管理者ロールだけではPDFを開けず、通常の販売停止後も既取得者の権利は維持する。</p></div></div>
+          <p class="source-note"><span class="label">実装済みと計画を区別</span> 機能の存在は画面・API・<span class="code-ref">docs/product/requirements.md</span>、公開順序は <span class="code-ref">docs/product/roadmap.md</span> に基づく。無料編み図を初回公開で提供するかは資料間で読み切れず、確認事項とする。</p>
+        </section>
+
+        <section id="nonfunctional" aria-labelledby="nonfunctional-title">
+          <div class="section-head"><div><span class="num">05 / CONSTRAINTS</span><h2 id="nonfunctional-title">非機能要件：安全性と鮮度を必須にする</h2></div><p>必須・希望・許容できる妥協・未決定を明示する。</p></div>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>領域</th><th>位置づけ</th><th>判断に使う条件</th></tr></thead><tbody>
+            <tr><th>保守性・変更容易性</th><td><span class="label hope">希望</span></td><td>閲覧規則・業務規則の変更箇所が説明でき、ページとAPIの振る舞いを揃えられる。独立サービス化は必須とはしない。</td></tr>
+            <tr><th>デプロイ・リリース</th><td><span class="label hope">希望</span></td><td>画面とバックエンドの独立リリースを希望。ただし、互換管理・運用負荷と比較して必要性を判断する。</td></tr>
+            <tr><th>SEO・公開HTML</th><td><span class="label">必須</span></td><td>作品・編み図の公開内容とmetadataを検索エンジンが読めるHTMLで提供。保存後に新しく開いた閲覧者には最新の公開内容を返す。</td></tr>
+            <tr><th>公開状態の反映</th><td><span class="label">必須</span></td><td>下書き・非公開・購入者向け情報を公開HTMLや共有cacheへ混ぜない。非公開化時は適切に反映。</td></tr>
+            <tr><th>認証・認可</th><td><span class="label">必須</span></td><td>サーバー側で所有者・管理者・取得権を確認。現行はhost-only Cookieとsame-originの変更要求を前提にする。PDFは非公開R2から認可後に配信し、Range対応を維持。分離時はCookie、CSRF/CORSを再設計。</td></tr>
+            <tr><th>データ整合性</th><td><span class="label">必須</span></td><td>無料取得も有料購入も有効な取得権でPDFアクセスを制御。有料では注文・取得権・売上をStripe Webhookで確定し、再送時の二重付与を防ぐ。分離してもこの責務を一つの処理境界に保つ。</td></tr>
+            <tr><th>パフォーマンス</th><td><span class="label open">未決定</span></td><td>PV・応答時間の目標と実測値は未確認。公開HTMLや画像cacheは鮮度・非公開化と一緒に検討する。</td></tr>
+            <tr><th>インフラ費</th><td><span class="label hope">希望</span></td><td>公開初期の本番は月3,000円程度が理想で固定上限ではない。既存試算の約3,638円も許容。安全性や基本機能を費用のために省かない。</td></tr>
+            <tr><th>個人開発・運用負荷</th><td><span class="label hope">希望</span></td><td>デプロイ、監視、障害切り分け、移行を一人で扱える範囲にする。サービス分割による常時運用の増分を評価する。</td></tr>
+            <tr><th>許容できる妥協</th><td><span class="label hope">希望の範囲</span></td><td>検索結果への反映遅延、開きっぱなしの画面の自動更新なし、月3,000円超の初期費用は許容。権限確認と公開状態の反映は妥協しない。</td></tr>
+          </tbody></table></div>
+          <p class="section-intro" style="margin-top:16px"><span class="label">現行の実装</span> PDF配信はinline表示とdownloadで認可処理を共有し、Rangeに応答する。アップロード途中の部分失敗はR2削除タスクで再試行する。こうした安全性・回復性は候補を比較する際の移行対象に含める。</p>
+          <p class="source-note">出典：既存レビュー資料の希望・制約、アプリの <span class="code-ref">docs/product/requirements.md</span>、<span class="code-ref">docs/spec/tech.md</span>。数値目標がない項目は仮に設定していない。</p>
+        </section>
+
+        <section id="candidates" aria-labelledby="candidates-title">
+          <div class="section-head"><div><span class="num">06 / OPTIONS</span><h2 id="candidates-title">候補：境界をどこに置くか</h2></div><p>閲覧判定をどこに置くか、画面とAPIを別々にリリースできるかで比べる。</p></div>
+          <div class="candidate card"><h3>A. 同じWorker内で閲覧判定を共通化する</h3><div class="flow" role="img" aria-label="ブラウザから単一Next.js Workerへ。ページとAPI routeから共通のユースケースと認可処理へ。そこからPrisma、Neon、R2、Stripeへ接続"><div class="node">閲覧者・検索エンジン</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong"><strong>単一Next.js Worker</strong><small>ページ + API route</small></div><div class="arrow" aria-hidden="true">↓</div><div class="node warm"><strong>共通の業務処理・認可</strong><small>ページとAPIが同じ関数で閲覧可否を判定</small></div><div class="arrow" aria-hidden="true">↓</div><div class="node">Neon（Prisma経由） / R2 / Stripe</div></div><div class="reason"><div><strong>利点・適する条件</strong><ul><li>既存の配信・認証・PDF処理を活かし、移行範囲と運用点を抑えられる。</li><li>初回公開を優先し、独立リリースの価値がまだ小さい場合に適する。</li></ul></div><div><strong>不利な点・課題</strong><ul><li>画面とAPIは同時リリース。共通処理への移行と既存挙動の照合が必要。</li><li>公開詳細のmetadata、cache、非公開化の検証は構成に関係なく必要。</li></ul></div></div></div>
+          <div class="candidate card"><h3>B. Next.jsを残し、APIを別のWorkerに移す</h3><div class="flow" role="img" aria-label="ブラウザからNext.jsフロントWorkerへ。フロントが別API Workerへ接続し、API WorkerがNeon、R2、Stripeへ接続"><div class="node">閲覧者・検索エンジン</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong"><strong>Next.jsフロント</strong><small>公開HTML・画面・表示用データ取得</small></div><div class="arrow" aria-hidden="true">↓ API契約</div><div class="node warm"><strong>独立バックエンド</strong><small>API側で閲覧可否を判定し、DBを操作</small></div><div class="arrow" aria-hidden="true">↓</div><div class="node">Neon / R2 / Stripe / Email</div></div><div class="reason"><div><strong>利点・適する条件</strong><ul><li>業務規則とデータ操作の入口を集め、画面とAPIを独立してリリースできる。</li><li>API利用先や開発体制が増える見込みがある場合に適する。</li></ul></div><div><strong>不利な点・課題</strong><ul><li>Next.jsのサーバー描画がAPI経由になる。遅延と失敗時の扱いを検証。</li><li>Cookie・origin・CSRF/CORS、API互換期間、2サービスの監視・デプロイが増える。</li><li>PDF、画像、決済Webhook、Cronの所有先と移行順序を決める。</li></ul></div></div></div>
+          <div class="candidate card"><h3>C. 画面とAPIを分離し、両方の技術を選び直す</h3><div class="flow" role="img" aria-label="ブラウザから新しいフロント配信層へ。フロントから独立APIへ。APIからNeon、R2、Stripeへ接続"><div class="node">閲覧者・検索エンジン</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong"><strong>新しいフロント配信層</strong><small>SSR・事前生成・静的配信の組合せを選定</small></div><div class="arrow" aria-hidden="true">↓ API契約</div><div class="node warm"><strong>新しいバックエンド</strong><small>新しいAPI側で閲覧可否を判定し、DBを操作</small></div><div class="arrow" aria-hidden="true">↓</div><div class="node">Neon / R2 / Stripe / Email</div></div><div class="reason"><div><strong>利点・適する条件</strong><ul><li>公開HTMLの生成とAPIの責務を要件から再設計できる。</li><li>既存の配信基盤が要件に合わないことが検証で判明した場合に適する。</li></ul></div><div><strong>不利な点・課題</strong><ul><li>認証、SEO、フォーム、PDF、運営画面を含む広い移行と回帰確認が必要。</li><li>技術名だけでは成立しない。公開HTMLの鮮度と認可付き表示方法を先に実証する。</li></ul></div></div></div>
+          <p class="source-note"><span class="label open">未決定</span> 技術、配置、同一originか別originか、移行順序。React + Vite / Honoなどは例であり、この資料では採用前提にしない。</p>
+        </section>
+
+        <section id="comparison" aria-labelledby="comparison-title">
+          <div class="section-head"><div><span class="num">07 / TRADE-OFFS</span><h2 id="comparison-title">比較：分離の利益と追加の運用を量る</h2></div><p>相対評価は設計仮説。実測や移行見積もりで更新する。</p></div>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>判断軸</th><th>A 内部整理</th><th>B バック分離</th><th>C 全面再選定</th></tr></thead><tbody>
+            <tr><th>選ぶ条件</th><td>閲覧判定の重複を解消でき、画面とAPIを同時に公開できる</td><td>独立リリースが必要で、APIの互換性を維持できる</td><td>現行基盤では公開ページの表示や更新の要件を満たせないと実測で分かる</td></tr>
+            <tr><th>構造の明確さ</th><td>共通の読取・認可処理をページとAPIが呼べば境界を示せる</td><td>APIを業務規則の入口にできるが、認証と表示用データの境界設計が必要</td><td>責務を要件から引き直せるが、新旧の二重運用期間が生じる</td></tr>
+            <tr><th>開発効率・保守性</th><td>既存知識とコードを活かせる</td><td>契約管理は増えるが変更範囲を分けられる</td><td>学習・再実装負荷が最大</td></tr>
+            <tr><th>SEO・公開HTML</th><td>Next.jsで継続。個別metadata等は追加が必要</td><td>Next.jsで継続。API遅延・cache整合を検証</td><td>SSR等の選定と実証が必要</td></tr>
+            <tr><th>セキュリティ</th><td>既存originと認可基盤を維持。規則共通化が課題</td><td>APIへ認可を集約。境界・Cookie設計が増える</td><td>認証・認可の再構築が必要</td></tr>
+            <tr><th>データ整合性</th><td>既存のPrisma transactionとWebhook処理を継続</td><td>取得権、注文、売上をAPI側でまとめ、外部失敗の再試行を維持</td><td>既存の冪等性・返金・ファイル削除を再実装して検証</td></tr>
+            <tr><th>独立リリース</th><td>不可</td><td>可能。旧版との互換期間が必要</td><td>可能。互換管理も必要</td></tr>
+            <tr><th>インフラ費</th><td>現構成に近い。実費は未測定</td><td>同一Cloudflareアカウント利用は仮説。通信量・CPU次第</td><td>選定次第で未算定</td></tr>
+            <tr><th>移行コスト</th><td>比較的小さい</td><td>API・認証・外部連携の段階移行が必要</td><td>最も大きい</td></tr>
+            <tr><th>運用負荷</th><td>単一デプロイで低い</td><td>2系統の監視・障害切り分けが必要</td><td>新基盤と2系統の習熟が必要</td></tr>
+          </tbody></table></div>
+          <p class="source-note">Aは初回公開速度と一人運用を優先する場合、Bは独立リリースやAPI境界の価値が増した場合、Cは現行基盤が要件に合わないと確認された場合に適する。現段階で推奨案を固定しない。</p>
+        </section>
+
+        <section id="review" aria-labelledby="review-title">
+          <div class="section-head"><div><span class="num">08 / QUESTIONS</span><h2 id="review-title">レビューで判断してほしいこと</h2></div><p>候補の優劣より、選択を変える条件と検証順を確認したい。</p></div>
+          <div class="questions">
+            <div class="question"><span class="qnum">01</span><h3>初回公開はA案で進められるか？</h3><p>まず作品詳細で、匿名・作者・管理者・ブロック関係にある会員の閲覧結果を画面とAPIで照合する。公開前に編み図詳細まで共通化する必要があるか。</p></div>
+            <div class="question"><span class="qnum">02</span><h3>公開HTMLの生成と更新をどう設計するか？</h3><p>SEO、保存後の再訪時の鮮度、非公開化、個人別表示を両立するcache境界はどこか。</p></div>
+            <div class="question"><span class="qnum">03</span><h3>分離するなら認証・PDF・決済をどこに置くか？</h3><p>同一origin／別origin、Cookie・CSRF/CORS、Range配信、Webhookと取得権の整合性をどう扱うか。</p></div>
+            <div class="question"><span class="qnum">04</span><h3>独立リリースの価値は追加負荷に見合うか？</h3><p>API互換期間、移行順序、監視・障害対応を一人で継続できるか。</p></div>
+            <div class="question"><span class="qnum">05</span><h3>選定前に何を実測・確認すべきか？</h3><p>初回公開の機能範囲、現行の応答時間・DB稼働・費用、production構成、SEO状況をどの順に確かめるか。</p></div>
           </div>
         </section>
-        <section aria-labelledby="structure-title" id="structure">
-          <div class="section-head">
-            <div>
-              <span class="num">05 / STRUCTURE</span>
-              <h2 id="structure-title">現状と、検討中の境界</h2>
-            </div>
-            <p>右図は責務のイメージです。採用済みの構成ではありません。</p>
-          </div>
-          <div class="diagram-pair">
-            <figure aria-labelledby="current-caption">
-              <figcaption id="current-caption">現状｜Next.js中心の一体構成</figcaption>
-              <p class="fig-note">ページとAPI routeが同じアプリにあり、両方からデータへ進む。</p>
-              <div
-                aria-label="閲覧者からNext.jsへ。Next.jsのページとAPI routeがそれぞれ認証や閲覧判定を行い、Prismaでデータベースへアクセスする。PDFはAPIが非公開R2から取得する。"
-                class="flow"
-                role="img"
-              >
-                <div class="node">閲覧者・検索エンジン</div>
-                <div aria-hidden="true" class="arrow">↓</div>
-                <div class="node strong">
-                  <strong>Next.js アプリ</strong><small>画面とAPI routeを同時に配信</small>
-                </div>
-                <div aria-hidden="true" class="arrow">↓</div>
-                <div class="fork">
-                  <div class="node"><strong>ページ</strong><small>作品の読取・閲覧判定</small></div>
-                  <div class="node">
-                    <strong>API route</strong><small>作品の読取・閲覧判定</small>
-                  </div>
-                </div>
-                <div aria-hidden="true" class="arrow">↓</div>
-                <div class="node warm">
-                  <strong>Prisma → PostgreSQL</strong><small>PDFは認可後、非公開R2から配信</small>
-                </div>
-              </div>
-              <p class="diagram-foot">API契約はOpenAPI。認証はbetter-authを使用しています。</p>
-            </figure>
-            <figure aria-labelledby="proposal-caption">
-              <figcaption id="proposal-caption">分離案｜責務の境界を明確に</figcaption>
-              <p class="fig-note">独立リリースを目指す場合の概念図。配置や技術は未決定。</p>
-              <div
-                aria-label="閲覧者と検索エンジンはフロントエンドの公開HTMLを読む。フロントエンドはAPI契約を介してバックエンドと通信する。バックエンドが認証、認可、業務規則、Prisma、非公開R2へのアクセスを担当する。"
-                class="flow"
-                role="img"
-              >
-                <div class="node">閲覧者・検索エンジン</div>
-                <div aria-hidden="true" class="arrow">↓</div>
-                <div class="node strong">
-                  <strong>フロントエンド</strong
-                  ><small>公開HTML・画面表示・操作／独立リリース</small>
-                </div>
-                <div aria-hidden="true" class="arrow">↓</div>
-                <div class="node warm">
-                  <strong>API契約</strong><small>OpenAPI・互換性・エラー応答</small>
-                </div>
-                <div aria-hidden="true" class="arrow">↓</div>
-                <div class="node strong">
-                  <strong>バックエンド</strong><small>認証・認可・業務規則／独立リリース</small>
-                </div>
-                <div aria-hidden="true" class="arrow">↓</div>
-                <div class="fork">
-                  <div class="node">
-                    <strong>Prisma / DB</strong><small>作品・購入権など</small>
-                  </div>
-                  <div class="node"><strong>非公開R2</strong><small>認可後のPDF</small></div>
-                </div>
-              </div>
-              <p class="diagram-foot">
-                APIだけで画面を成立させる範囲、公開HTMLの作り方、同一originか別originかを検討します。
-              </p>
-            </figure>
-          </div>
-        </section>
-        <section aria-labelledby="infrastructure-title" id="infrastructure">
-          <div class="section-head">
-            <div>
-              <span class="num">06 / INFRASTRUCTURE &amp; COST</span>
-              <h2 id="infrastructure-title">インフラと月額の目安</h2>
-            </div>
-            <p>2026年12月の公式料金を確認。1ドル＝150円、30日、本番環境だけの概算です。</p>
-          </div>
-          <p class="cost-kicker">
-            本番インフラ費は月3,000円程度が理想。DBの24時間稼働を前提とした初期試算は約3,638円で、許容範囲です。
-          </p>
-          <h3>いま使うサービスと、分離後も使う仮案</h3>
-          <p class="muted">
-            現行はNext.js/OpenNextをひとつのCloudflare
-            Workerで配信し、NeonのPostgreSQL、R2の公開画像・非公開PDF・キャッシュ、Images
-            bindingのアップロード時変換、Cloudflare Email
-            Sendingを利用しています。分離案では同じCloudflareアカウントのWorkers
-            PaidをフロントとAPIで共有する想定です。サービスの追加や最終的な配置は未決定です。
-          </p>
-          <div
-            aria-label="仮案では閲覧者と検索エンジンがフロントの公開HTMLを見る。フロントはAPIのWorkerへ通信し、APIがNeon PostgreSQLとR2の公開画像、非公開PDF、キャッシュにアクセスする。Images変換とEmail Sendingも同じCloudflareアカウントで利用する。"
-            class="infra-flow"
-            role="img"
-          >
-            <div class="node">
-              <strong>閲覧者・Google検索</strong><small>公開ページ／会員操作</small>
-            </div>
-            <div aria-hidden="true" class="arrow">→</div>
-            <div class="node strong">
-              <strong>フロント Worker ＋ API Worker</strong
-              ><small>同じWorkers Paidアカウント／独立リリース</small>
-            </div>
-            <div aria-hidden="true" class="arrow">→</div>
-            <div class="node warm">
-              <strong>Neon ＋ R2</strong
-              ><small>DB／画像・非公開PDF・キャッシュ<br />Images変換・Email Sendingも利用</small>
-            </div>
-          </div>
-          <p class="source-note">
-            公開HTMLの生成方法は未決定です。静的アセットの配信はWorkersの課金対象外ですが、HTMLをWorkerで生成・取得する呼び出しはリクエストとCPUの見積もりに入れます。通知の定期処理もWorker利用量に含める仮定です。
-          </p>
-          <p class="muted">
-            初期（登録100人・月1万PV）：約3,638円／月。成長時（月10万PV・R2
-            100GB）：約4,100円／月。主な費用はNeonとWorkersです。ドメイン代・税・決済手数料・ステージング等は別途。
-          </p>
-          <details class="card">
-            <summary>試算の前提・サービス別料金・公式出典</summary>
-            <div class="assumptions">
-              <div class="card">
-                <h3>初期例：登録100人・月1万PV</h3>
-                <ul>
-                  <li>
-                    PVの約6割は検索流入と仮定。フロント＋API＋定期処理など計12万Workerリクエスト、平均CPU
-                    10ms／件＝120万ms。
-                  </li>
-                  <li>
-                    新規画像300枚／月。1枚から約0.4MBの画像と0.08MBのサムネイルを保存し、Images変換は2回／枚＝600回。
-                  </li>
-                  <li>
-                    新規PDF30件×3MB。R2総保管はキャッシュ等込みで平均1GB、Class A 5千回・Class B
-                    20万回。
-                  </li>
-                  <li>
-                    メール300通、DB本体0.5GB・DB転送1GB。Neon
-                    0.25CUが実働24時間／日＝180CU時間を基本とする。
-                  </li>
-                </ul>
-              </div>
-              <div class="card">
-                <h3>成長例：月10万PV・R2計100GB</h3>
-                <ul>
-                  <li>
-                    フロント＋API＋定期処理など計70万Workerリクエスト、平均CPU 10ms／件＝700万ms。
-                  </li>
-                  <li>
-                    新規画像3,000枚／月＝6,000変換。新規PDF300件×3MB。過去分とキャッシュを含めR2総保管は平均100GB。
-                  </li>
-                  <li>R2 Class A 10万回・Class B 300万回、メール5,000通、DB本体2GB・転送30GB。</li>
-                  <li>
-                    Neon
-                    0.25CUが実働24時間／日＝180CU時間。利用者数やPVだけからこの稼働時間は決まりません。
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <p class="cost-kicker">
-              <strong>24時間稼働を基本に置きます。</strong>
-              現行の5分ごとの保守処理はDBを照会し、編み図更新通知も仕様どおり毎分実行するとDBを照会します。Neonは無通信5分で休止するため、これらが継続すると休止しにくいと推測できます。8時間／日は費用差を見る参考比較であり、達成条件ではありません。
-            </p>
-            <h3>サービス別の概算（月額・本番のみ）</h3>
-            <table class="cost-table">
-              <thead>
-                <tr>
-                  <th scope="col">サービス</th>
-                  <th scope="col">料金と基本枠</th>
-                  <th scope="col">初期例：24時間／日</th>
-                  <th scope="col">成長例：24時間／日</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td data-label="サービス">Workers Paid</td>
-                  <td data-label="基本枠">
-                    同一アカウントで月$5。動的リクエスト1,000万回、CPU
-                    3,000万ms込み。超過は100万回$0.30、100万ms$0.02。
-                  </td>
-                  <td data-label="初期">
-                    $5 ≒ 750円<span class="cost-detail">12万回／120万ms</span>
-                  </td>
-                  <td data-label="成長">
-                    $5 ≒ 750円<span class="cost-detail">70万回／700万ms</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td data-label="サービス">Neon Launch</td>
-                  <td data-label="基本枠">
-                    $0.106／CU時間＋DB
-                    $0.35／GB月。転送500GB／プロジェクト込み。追加ブランチ等は別。
-                  </td>
-                  <td data-label="初期">
-                    $19.255 ≒ 2,888円<span class="cost-detail">180CU時間×$0.106＋0.5GB×$0.35</span>
-                  </td>
-                  <td data-label="成長">
-                    $19.78 ≒ 2,967円<span class="cost-detail">180CU時間×$0.106＋2GB×$0.35</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td data-label="サービス">R2 Standard</td>
-                  <td data-label="基本枠">
-                    10GB月、書込等Class A 100万回、読取等Class B
-                    1,000万回込み。2026年12月は超過保管$0.015／GB月、外向き転送無料。
-                  </td>
-                  <td data-label="初期">0円<span class="cost-detail">総保管1GB・操作枠内</span></td>
-                  <td data-label="成長">
-                    $1.35 ≒ 203円<span class="cost-detail">(100−10)GB×$0.015、操作枠内</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td data-label="サービス">Cloudflare Images変換</td>
-                  <td data-label="基本枠">
-                    無料プランは月5,000種類の変換まで。超えると新しい変換は失敗。Paidは5,000込み＋1,000変換$0.50。
-                  </td>
-                  <td data-label="初期">0円<span class="cost-detail">600変換</span></td>
-                  <td data-label="成長">
-                    $0.50 ≒ 75円<span class="cost-detail">Paidで(6,000−5,000)変換</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td data-label="サービス">Cloudflare Email Sending</td>
-                  <td data-label="基本枠">
-                    Workers Paidで月3,000通込み、超過1,000通$0.35。Resendは使わない想定。
-                  </td>
-                  <td data-label="初期">0円<span class="cost-detail">300通</span></td>
-                  <td data-label="成長">
-                    $0.70 ≒ 105円<span class="cost-detail">(5,000−3,000)通</span>
-                  </td>
-                </tr>
-                <tr>
-                  <td data-label="サービス">Workersのログ・トレース</td>
-                  <td data-label="基本枠">
-                    Observabilityの共通枠：取込50GB／請求周期、保存10GB月。超過は別料金。
-                  </td>
-                  <td data-label="初期">0円<span class="cost-detail">仮に取込0.1GB</span></td>
-                  <td data-label="成長">0円<span class="cost-detail">仮に取込2GB</span></td>
-                </tr>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td data-label="合計">合計</td>
-                  <td data-label="前提">Neon Launch・Images Paidの必要時課金を含む概算</td>
-                  <td data-label="初期">約3,638円／月</td>
-                  <td data-label="成長">約4,100円／月</td>
-                </tr>
-              </tfoot>
-            </table>
-            <p class="source-note">
-              各サービスの課金枠は契約・設定・請求時の丸めに従います。R2のStandard保管単価は2027年に$0.0185／GB月へ改定予定で、成長例のR2は約250円になります。初期例は理想の月3,000円を約638円上回りますが、許容する範囲です。
-            </p>
-            <h3 class="roles-title">Neon無料枠と稼働時間の参考比較</h3>
-            <div class="db-compare">
-              <div class="card">
-                <h3>Free・8時間／日なら</h3>
-                <strong>全体 約750円</strong>
-                <p>
-                  参考仮説の60CU時間・DB
-                  0.5GB・転送1GBは、Freeの100CU時間／月・1GB・5GB転送内。0.25CUなら月400実働時間まで。現行の定期DB照会では超過し得て、枠超過は停止・書込制限につながります。
-                </p>
-              </div>
-              <div class="card">
-                <h3>Launch・8時間／日なら</h3>
-                <strong>全体 約1,730円</strong>
-                <p>
-                  参考比較では0.25×8×30＝60CU時間。Neonは約980円、Workersは750円。通知・保守を維持しながらDB起床を減らせた場合の費用であり、目指す稼働時間ではありません。
-                </p>
-              </div>
-              <div class="card">
-                <h3>Launch・24時間／日なら</h3>
-                <strong>全体 約3,638円</strong>
-                <p>
-                  基本ケースは0.25×24×30＝180CU時間。Neonは約2,888円（DB
-                  0.5GB込み）。Workersと合わせて約3,600円を許容します。
-                </p>
-              </div>
-            </div>
-            <p class="muted">
-              費用の増え方を抑えるなら、公開HTMLや静的アセットを必要な範囲でキャッシュしつつ、保存後の再訪では最新を返す仕組みを検討します。画像は現行のアップロード時変換を活かし、R2の容量とキャッシュを確認します。NeonのCU時間・転送量やR2保管量が想定を超え始めたら、機能を保ったまま構成を見直します。安さのためにPDF認可や非公開化の反映を省きません。
-            </p>
-            <p class="source-note">
-              対象外：ドメイン代、税、決済手数料、ステージング環境、追加バックアップ・復元履歴、追加監視、外部スケジューラ等。Neonの稼働時間、ログ量、Imagesの課金適用は未実測。公開初期は無料編み図を優先し、有料販売の本格化は後で判断します。
-            </p>
-            <h3 class="roles-title">公式料金・制限の出典（2026年12月確認）</h3>
-            <ul class="sources">
-              <li>
-                <a href="https://developers.cloudflare.com/workers/platform/pricing/"
-                  >Cloudflare Workers料金</a
-                >、<a href="https://developers.cloudflare.com/observability/pricing/"
-                  >Observability料金</a
-                >
-              </li>
-              <li>
-                <a href="https://neon.com/docs/introduction/plans"
-                  >Neonのプラン・無料枠・超過時の動作</a
-                >、<a href="https://neon.com/pricing">Neon料金</a>
-              </li>
-              <li>
-                <a href="https://developers.cloudflare.com/r2/pricing/">Cloudflare R2料金</a>、<a
-                  href="https://developers.cloudflare.com/images/pricing/"
-                  >Cloudflare Images料金</a
-                >、<a href="https://developers.cloudflare.com/email-service/platform/pricing/"
-                  >Cloudflare Email Service料金</a
-                >
-              </li>
-            </ul>
+
+        <section id="appendix" aria-labelledby="appendix-title">
+          <div class="section-head"><div><span class="num">APPENDIX / EVIDENCE</span><h2 id="appendix-title">補足：根拠と既存試算</h2></div><p>本文の判断材料を追跡するための参照先。</p></div>
+          <details class="card"><summary>調査したソースと文書</summary><ul class="source-list">
+            <li>事業方針・公開順序：<span class="code-ref">docs/product/concept.md</span>、<span class="code-ref">docs/product/roadmap.md</span>、<span class="code-ref">docs/product/requirements.md</span></li>
+            <li>構成：<span class="code-ref">package.json</span>、<span class="code-ref">wrangler.jsonc</span>、<span class="code-ref">open-next.config.ts</span>、<span class="code-ref">worker.ts</span>、<span class="code-ref">docs/operations/environment-architecture.md</span></li>
+            <li>閲覧経路：<span class="code-ref">app/projects/[id]/page.tsx</span>、<span class="code-ref">app/api/projects/[id]/route.ts</span>、<span class="code-ref">app/patterns/[id]/page.tsx</span>、<span class="code-ref">app/api/patterns/[id]/route.ts</span></li>
+            <li>認証・通信：<span class="code-ref">lib/auth/auth-security.ts</span>、<span class="code-ref">lib/security/request-origin.ts</span>、<span class="code-ref">middleware.ts</span>、<span class="code-ref">docs/spec/auth.md</span></li>
+            <li>取得権・決済・ファイル：<span class="code-ref">lib/patterns/pattern-pdf-delivery.ts</span>、<span class="code-ref">app/api/patterns/[id]/claim/route.ts</span>、<span class="code-ref">app/api/stripe/webhook/route.ts</span>、<span class="code-ref">docs/spec/payments.md</span>、<span class="code-ref">docs/spec/storage.md</span></li>
+            <li>未解決事項：<span class="code-ref">docs/planning/known-gaps.md</span>。ソースの調査時点：commit <span class="code-ref">04379d2</span>。</li>
+          </ul><p class="source-note">コードはローカルの <span class="code-ref">/home/moshi/amiloop</span> を読み取りで確認。実環境への接続、負荷測定、決済動作確認は行っていない。</p></details>
+          <details class="card" style="margin-top:14px"><summary>既存資料の費用試算（再見積もり前の参考値）</summary>
+            <p>既存資料は、公開初期を登録100人・月1万PV、成長例を月10万PV・R2計100GBと仮定。1ドル＝150円、30日、本番のみの試算で、前者が約3,638円／月、後者が約4,100円／月。Neon 0.25CUの24時間稼働＝180CU時間を基本ケースとした。</p>
+            <div class="matrix-wrap"><table class="cost-table"><thead><tr><th>旧試算の項目</th><th>初期例：登録100人・月1万PV</th><th>成長例：月10万PV・R2 100GB</th></tr></thead><tbody>
+              <tr><td>Workers Paid</td><td>12万request・CPU 120万ms、約750円</td><td>70万request・CPU 700万ms、約750円</td></tr>
+              <tr><td>Neon Launch</td><td>0.25CU × 24時間 × 30日、DB 0.5GB、約2,888円</td><td>同180CU時間、DB 2GB、約2,967円</td></tr>
+              <tr><td>R2 / Images / Email</td><td>保管1GB、変換600回、メール300通：無料枠内の仮定</td><td>保管100GB、変換6,000回、メール5,000通：約383円</td></tr>
+              <tr><td>合計</td><td>約3,638円／月</td><td>約4,100円／月</td></tr>
+            </tbody></table></div>
+            <p style="margin-top:14px">初期例で8時間／日稼働なら、参考値としてNeon Freeで全体約750円、Launchで約1,730円。ただし既存の定期DB照会があるため、8時間稼働は達成条件ではない。</p>
+            <p class="source-note">いずれも実測・見積保証ではない。ドメイン、税、決済手数料、staging、追加監視等は対象外。料金・枠は採用判断前に再確認する。</p>
+            <ul class="sources"><li><a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers料金</a>、<a href="https://developers.cloudflare.com/observability/pricing/">Observability料金</a></li><li><a href="https://neon.com/pricing">Neon料金</a>、<a href="https://neon.com/docs/introduction/plans">プラン・制限</a></li><li><a href="https://developers.cloudflare.com/r2/pricing/">R2料金</a>、<a href="https://developers.cloudflare.com/images/pricing/">Images料金</a>、<a href="https://developers.cloudflare.com/email-service/platform/pricing/">Email料金</a></li></ul>
           </details>
-        </section>
-        <section aria-labelledby="requirements-title" id="requirements">
-          <div class="section-head">
-            <div>
-              <span class="num">07 / NON-NEGOTIABLES</span>
-              <h2 id="requirements-title">守りたい条件</h2>
-            </div>
-            <p>分離する場合も、利用者から見た動作と安全性を保ちます。</p>
-          </div>
-          <div class="constraint-grid">
-            <div class="card">
-              <h3>公開ページは、開けば最新</h3>
-              <p>
-                作品・編み図を保存した後、新たにページを開いた閲覧者には最新の公開内容を表示。開きっぱなしの画面の自動更新は不要です。
-              </p>
-            </div>
-            <div class="card">
-              <h3>検索で読める公開HTML</h3>
-              <p>
-                検索エンジンが作品・編み図の内容とメタデータを読めること。Googleの再取得時期は制御できないため、検索結果への反映遅延は許容し、サイトマップなどを検討します。
-              </p>
-            </div>
-            <div class="card">
-              <h3>非公開情報を混ぜない</h3>
-              <p>
-                下書き、非公開化した内容、購入者向け情報、PDFを公開HTMLや共有キャッシュに載せない。公開状態の変更も適切に反映します。
-              </p>
-            </div>
-            <div class="card">
-              <h3>PDFは権限を確認して配信</h3>
-              <p>
-                編み図PDFは非公開R2に置き、ログインと作者または有効な取得権をバック側で確認してから閲覧・ダウンロード。標準PDFビューア向けのRange対応も保ちます。
-              </p>
-            </div>
-            <div class="card">
-              <h3>別々にリリースできる</h3>
-              <p>
-                片方だけを更新しても一時的に旧版と新版が動くよう、APIの互換性と変更の展開順を考えます。
-              </p>
-            </div>
-            <div class="card">
-              <h3>認証の境界を明確に</h3>
-              <p>
-                Cookie、セッション、CSRF/CORS、originの扱いを配信構成と一緒に決めます。画面側の表示制御だけを権限判定にしません。
-              </p>
-            </div>
-          </div>
-        </section>
-        <section aria-labelledby="tradeoffs-title" id="tradeoffs">
-          <div class="section-head">
-            <div>
-              <span class="num">08 / TRADE-OFFS</span>
-              <h2 id="tradeoffs-title">判断の難所</h2>
-            </div>
-            <p>方向性だけでは解けない点を、先に見えるようにします。</p>
-          </div>
-          <table class="tradeoff">
-            <tbody>
-              <tr>
-                <th scope="row">公開HTML</th>
-                <td>検索で読めるHTMLと、保存後に開けば最新の内容。</td>
-                <td>生成方法、キャッシュ更新、非公開化時の反映を一緒に設計する必要があります。</td>
-              </tr>
-              <tr>
-                <th scope="row">独立リリース</th>
-                <td>フロントとバックを別々のタイミングで変更できる。</td>
-                <td>API変更で旧版が壊れない互換期間や契約テストが必要です。</td>
-              </tr>
-              <tr>
-                <th scope="row">認証・ファイル</th>
-                <td>購入者だけにPDFを届け、画面とAPIで同じ規則を使う。</td>
-                <td>originとCookie、認可、R2配信の責務をどこに置くか決める必要があります。</td>
-              </tr>
-              <tr>
-                <th scope="row">公開初期の費用</th>
-                <td>月3,000円程度が理想（固定上限ではない）。</td>
-                <td>
-                  月3,000円を固定上限とせず、基本機能と安全性を保ちながら費用の増え方を確認します。
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          <div aria-label="未決定の技術例" class="pill-row">
-            <span class="pill">React + Vite：例</span><span class="pill">Hono：例</span
-            ><span class="pill">技術選定・移行順序：未決定</span>
-          </div>
+          <div class="example" style="margin-top:14px"><p><strong>確認待ち：</strong>初回公開で無料編み図を提供するか、productionの配信・監視構成、独立リリースの優先度、性能目標と実測値、現在の月額費用。これらは資料上で仮定しない。</p></div>
         </section>
       </main>
-      <footer><span>AmiLoop / 構成見直しの相談資料</span><span>検討用・技術選定前</span></footer>
+      <footer><span>AmiLoop / アーキテクチャレビュー資料</span><span>ソース調査：04379d2 ・ 技術選定前</span></footer>
     </div>
   </body>
 </html>
