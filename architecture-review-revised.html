@@ -1,0 +1,1424 @@
+<!doctype html>
+
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <meta content="light" name="color-scheme" />
+    <title>AmiLoop｜構成見直しの相談資料</title>
+    <style>
+      :root {
+        --paper: #f7f5ef;
+        --white: #fffefa;
+        --ink: #1c302c;
+        --muted: #50635d;
+        --line: #d9dfd7;
+        --green: #1c5b4d;
+        --pale: #e8f2ed;
+        --clay: #af6045;
+        --blush: #f8ebe4;
+        --gold: #e8d8ad;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic', Meiryo, sans-serif;
+        line-height: 1.75;
+        font-size: 15px;
+      }
+      a {
+        color: inherit;
+      }
+      .page {
+        max-width: 1080px;
+        margin: auto;
+        padding: 0 32px 88px;
+      }
+      .topline {
+        height: 8px;
+        background: linear-gradient(
+          90deg,
+          var(--green) 0 45%,
+          var(--clay) 45% 72%,
+          var(--gold) 72%
+        );
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 23px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        font-family: Georgia, 'Yu Mincho', serif;
+        font-weight: 700;
+        font-size: 23px;
+        letter-spacing: 0.04em;
+      }
+      .tag {
+        display: inline-block;
+        border: 1px solid #b9cac1;
+        border-radius: 999px;
+        padding: 4px 12px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(255px, 0.55fr);
+        gap: 44px;
+        padding: 66px 0 58px;
+        align-items: center;
+      }
+      .eyebrow {
+        color: var(--clay);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.19em;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, 'Yu Mincho', 'Hiragino Mincho ProN', serif;
+        line-height: 1.35;
+      }
+      h1 {
+        font-size: clamp(35px, 5vw, 60px);
+        letter-spacing: 0.015em;
+        margin-bottom: 22px;
+      }
+      h2 {
+        font-size: clamp(26px, 3vw, 36px);
+        margin-bottom: 12px;
+      }
+      h3 {
+        font-size: 17px;
+        margin-bottom: 7px;
+      }
+      .lead {
+        font-size: 18px;
+        line-height: 1.8;
+        max-width: 660px;
+        margin-bottom: 22px;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .hero-note {
+        background: var(--green);
+        color: white;
+        padding: 29px;
+        border-radius: 22px;
+        box-shadow: 12px 12px 0 #dfe9df;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero-note:after {
+        content: '';
+        position: absolute;
+        width: 160px;
+        height: 160px;
+        border: 1px solid #7ba999;
+        border-radius: 50%;
+        right: -70px;
+        bottom: -75px;
+        box-shadow:
+          0 0 0 19px #ffffff09,
+          0 0 0 42px #ffffff09;
+      }
+      .hero-note strong {
+        display: block;
+        font-size: 23px;
+        line-height: 1.45;
+        margin: 10px 0 12px;
+      }
+      .hero-note p {
+        font-size: 13px;
+        margin: 0;
+        color: #dfece5;
+      }
+      .hero-note .budget-amount {
+        font-family: Georgia, 'Yu Mincho', serif;
+        font-size: 31px;
+        line-height: 1.2;
+        margin: 8px 0 15px;
+        white-space: nowrap;
+      }
+      .hero-note .budget-amount small {
+        display: block;
+        font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+        font-size: 14px;
+        margin-top: 4px;
+      }
+      .hero-note .budget-caveat {
+        font-size: 11px;
+        line-height: 1.7;
+      }
+      .hero-note .budget-divider {
+        height: 1px;
+        background: #86a99b;
+        margin: 18px 0;
+      }
+      .mini-label {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+      .contents {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 68px;
+        padding: 0;
+        list-style: none;
+      }
+      .contents a {
+        display: block;
+        text-decoration: none;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .contents a:hover,
+      .contents a:focus-visible {
+        border-color: var(--green);
+        outline: none;
+      }
+      section {
+        margin-top: 68px;
+      }
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 24px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 17px;
+        margin-bottom: 25px;
+      }
+      .section-head p {
+        max-width: 460px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .num {
+        font:
+          700 12px Georgia,
+          serif;
+        color: var(--clay);
+        letter-spacing: 0.12em;
+      }
+      .intro-grid,
+      .constraint-grid,
+      .questions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+      }
+      .capability-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      .capability-grid .card {
+        border-top: 4px solid var(--green);
+      }
+      .capability-grid .card:nth-child(2n) {
+        border-top-color: var(--clay);
+      }
+      .example {
+        background: var(--pale);
+        border: 1px solid #d2e5d8;
+        border-radius: 18px;
+        padding: 20px 24px;
+        margin-bottom: 17px;
+      }
+      .example p {
+        margin: 0;
+        font-size: 14px;
+      }
+      .example strong {
+        color: var(--green);
+      }
+      .roles-title {
+        margin: 25px 0 10px;
+      }
+      .source-note {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 12px 0 0;
+      }
+      .cost-kicker {
+        background: var(--blush);
+        border-left: 5px solid var(--clay);
+        border-radius: 14px;
+        padding: 14px 18px;
+        margin: 0 0 18px;
+        font-size: 14px;
+      }
+      .infra-flow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+        gap: 10px;
+        align-items: center;
+        margin: 20px 0;
+      }
+      .infra-flow .node {
+        height: 100%;
+        display: grid;
+        align-content: center;
+      }
+      .infra-flow .arrow {
+        height: auto;
+      }
+      .assumptions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 18px 0;
+      }
+      .assumptions .card {
+        background: #f6faf6;
+      }
+      .assumptions ul {
+        margin: 7px 0 0;
+        padding-left: 1.3em;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .assumptions li {
+        margin: 4px 0;
+      }
+      .cost-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--white);
+        font-size: 12px;
+        border: 1px solid var(--line);
+      }
+      .cost-table th,
+      .cost-table td {
+        border-bottom: 1px solid var(--line);
+        padding: 11px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+      .cost-table thead th {
+        background: var(--green);
+        color: white;
+      }
+      .cost-table td:first-child {
+        font-weight: 700;
+        color: var(--green);
+      }
+      .cost-table tfoot td {
+        font-weight: 800;
+        background: var(--pale);
+        font-size: 15px;
+      }
+      .cost-table tbody tr:last-child td {
+        border-bottom: 1px solid var(--green);
+      }
+      .cost-detail {
+        font-size: 11px;
+        color: var(--muted);
+        display: block;
+        line-height: 1.5;
+        margin-top: 3px;
+      }
+      .db-compare {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin: 17px 0;
+      }
+      .db-compare .card {
+        padding: 18px;
+      }
+      .db-compare strong {
+        display: block;
+        font-size: 19px;
+        color: var(--green);
+        line-height: 1.35;
+        margin: 4px 0;
+      }
+      .sources {
+        font-size: 12px;
+        color: var(--muted);
+        padding-left: 1.35em;
+        margin: 13px 0 0;
+      }
+      .sources li {
+        margin: 4px 0;
+      }
+      .sources a {
+        color: var(--green);
+        text-underline-offset: 2px;
+      }
+      .card {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 23px;
+        min-width: 0;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .card .icon {
+        display: inline-grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: var(--pale);
+        color: var(--green);
+        font-weight: 800;
+        margin-bottom: 12px;
+      }
+      .reason {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .reason > div {
+        padding: 26px 28px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: var(--white);
+      }
+      .reason > div:first-child {
+        border-left: 5px solid var(--clay);
+      }
+      .reason > div:last-child {
+        border-left: 5px solid var(--green);
+      }
+      .reason p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .diagram-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      figure {
+        margin: 0;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        padding: 26px;
+        min-width: 0;
+      }
+      figcaption {
+        font-weight: 800;
+        font-size: 17px;
+        margin-bottom: 6px;
+      }
+      .fig-note {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 18px;
+      }
+      .flow {
+        display: grid;
+        gap: 9px;
+        text-align: center;
+      }
+      .node {
+        border-radius: 12px;
+        padding: 12px 13px;
+        border: 1px solid #c9d8ce;
+        background: #f3f8f3;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .node strong {
+        display: block;
+        color: var(--green);
+      }
+      .node small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .node.strong {
+        background: var(--green);
+        border-color: var(--green);
+        color: white;
+      }
+      .node.strong strong,
+      .node.strong small {
+        color: white;
+      }
+      .node.warm {
+        background: var(--blush);
+        border-color: #ead5c7;
+      }
+      .node.warm strong {
+        color: #8a432d;
+      }
+      .arrow {
+        height: 16px;
+        display: grid;
+        place-items: center;
+        color: var(--clay);
+        font-size: 20px;
+        line-height: 1;
+      }
+      .fork {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .split-label {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 11px;
+        text-align: center;
+      }
+      .split-label span {
+        flex: 1;
+      }
+      .diagram-foot {
+        margin: 19px 0 0;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 13px;
+      }
+      .pill {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 9px;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .status {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .status-panel {
+        border-radius: 20px;
+        padding: 26px;
+        background: var(--pale);
+        border: 1px solid #d2e5d8;
+      }
+      .status-panel.open {
+        background: var(--blush);
+        border-color: #ead5c7;
+      }
+      .status-panel ul {
+        margin: 5px 0 0;
+        padding-left: 1.3em;
+      }
+      .status-panel li {
+        margin: 7px 0;
+        font-size: 14px;
+      }
+      .constraint-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .constraint-grid .card {
+        border-top: 4px solid var(--green);
+      }
+      .constraint-grid .card:nth-child(2n) {
+        border-top-color: var(--clay);
+      }
+      .tradeoff {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--white);
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        font-size: 13px;
+      }
+      .tradeoff th,
+      .tradeoff td {
+        padding: 15px 17px;
+        text-align: left;
+        vertical-align: top;
+        border-bottom: 1px solid var(--line);
+      }
+      .tradeoff th {
+        width: 20%;
+        color: var(--green);
+        background: #eef4ed;
+      }
+      .tradeoff td:nth-child(2) {
+        width: 40%;
+      }
+      .tradeoff tr:last-child th,
+      .tradeoff tr:last-child td {
+        border-bottom: 0;
+      }
+      .questions {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .question {
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 22px;
+        position: relative;
+      }
+      .question .qnum {
+        font:
+          700 27px Georgia,
+          serif;
+        color: var(--clay);
+        display: block;
+        line-height: 1;
+        margin-bottom: 12px;
+      }
+      .question p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      footer {
+        margin-top: 68px;
+        padding-top: 21px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 12px;
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+      }
+      @media (max-width: 760px) {
+        .page {
+          padding: 0 18px 56px;
+        }
+        .hero,
+        .diagram-pair,
+        .status,
+        .reason {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: 32px 0 38px;
+          gap: 25px;
+        }
+        .hero-note {
+          max-width: 440px;
+          order: -1;
+        }
+        .contents {
+          margin-bottom: 32px;
+        }
+        .intro-grid {
+          grid-template-columns: 1fr;
+        }
+        .section-head {
+          display: block;
+        }
+        .section-head p {
+          margin-top: 8px;
+        }
+        .infra-flow {
+          grid-template-columns: 1fr;
+          max-width: 440px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+        .infra-flow .arrow {
+          height: 15px;
+        }
+        .assumptions {
+          grid-template-columns: 1fr;
+        }
+        .cost-table thead {
+          display: none;
+        }
+        .cost-table,
+        .cost-table tbody,
+        .cost-table tr,
+        .cost-table td,
+        .cost-table tfoot {
+          display: block;
+          width: 100%;
+        }
+        .cost-table tr {
+          border-bottom: 1px solid var(--line);
+          padding: 8px 10px;
+        }
+        .cost-table td {
+          border: 0;
+          padding: 3px 0;
+        }
+        .cost-table td:before {
+          content: attr(data-label);
+          display: inline-block;
+          min-width: 6.5em;
+          color: var(--muted);
+          font-weight: 700;
+        }
+        .cost-table tfoot tr {
+          background: var(--pale);
+        }
+        .cost-table tfoot td {
+          background: none;
+        }
+        .db-compare {
+          grid-template-columns: 1fr;
+        }
+        section {
+          margin-top: 51px;
+        }
+      }
+      @media (max-width: 520px) {
+        .capability-grid,
+        .constraint-grid,
+        .questions {
+          grid-template-columns: 1fr;
+        }
+        .tradeoff,
+        .tradeoff tbody,
+        .tradeoff tr,
+        .tradeoff th,
+        .tradeoff td {
+          display: block;
+          width: 100% !important;
+        }
+        .tradeoff tr {
+          border-bottom: 1px solid var(--line);
+        }
+        .tradeoff td {
+          border-bottom: 0;
+          padding-top: 7px;
+          padding-bottom: 7px;
+        }
+        .tradeoff th {
+          border-bottom: 0;
+          padding-bottom: 8px;
+        }
+        .brand {
+          font-size: 20px;
+        }
+        .tag {
+          font-size: 10px;
+        }
+      }
+      @media print {
+        * {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        html {
+          scroll-behavior: auto;
+        }
+        body {
+          background: white;
+          font-size: 11px;
+        }
+        .topline {
+          height: 5px;
+        }
+        .page {
+          max-width: none;
+          padding: 0 12mm 8mm;
+        }
+        .hero {
+          padding: 25px 0;
+        }
+        .hero-note {
+          box-shadow: none;
+        }
+        .contents {
+          display: none;
+        }
+        section {
+          margin-top: 25px;
+        }
+        .section-head {
+          margin-bottom: 13px;
+          padding-bottom: 8px;
+        }
+        h1 {
+          font-size: 34px;
+        }
+        h2 {
+          font-size: 23px;
+        }
+        .lead {
+          font-size: 14px;
+        }
+        .card,
+        figure,
+        .question,
+        .status-panel,
+        .reason > div,
+        .example,
+        .infra-flow,
+        .cost-table tr {
+          break-inside: avoid;
+          padding: 14px;
+        }
+        .capability-grid,
+        .diagram-pair,
+        .constraint-grid,
+        .questions {
+          gap: 9px;
+        }
+        .node {
+          padding: 7px;
+        }
+        .tradeoff th,
+        .tradeoff td,
+        .cost-table th,
+        .cost-table td {
+          padding: 8px;
+        }
+        .section-head,
+        footer {
+          break-after: avoid;
+        }
+        footer {
+          margin-top: 25px;
+        }
+      }
+
+      details > summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--green);
+      }
+      details[open] > summary {
+        margin-bottom: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <div aria-hidden="true" class="topline"></div>
+    <div class="page">
+      <header>
+        <div class="brand">AmiLoop <span aria-hidden="true">✳</span></div>
+        <span class="tag">友人への設計レビュー用・検討中</span>
+      </header>
+      <main>
+        <div class="hero">
+          <div>
+            <p class="eyebrow">Architecture review / discussion draft</p>
+            <h1>AmiLoopの構成見直し</h1>
+            <p class="lead">
+              Next.jsの一体構成を見直し、フロントエンドとバックエンドを分離したいと考えています。責務を明確にし、検索流入・PDFの安全性・独立リリースを両立するための相談です。
+            </p>
+            <p class="muted">技術選定と移行方法は未決定です。</p>
+          </div>
+          <aside aria-label="公開初期の費用の希望と相談の中心" class="hero-note">
+            <span class="mini-label">公開初期の本番インフラ費</span>
+            <strong class="budget-amount">月3,000円<small>程度が理想・上限ではない</small></strong>
+            <p class="budget-caveat">
+              DBを24時間稼働させる初期試算の約3,600円も許容します。試算は実測や保証ではありません。ドメイン代・税・決済手数料は別です。
+            </p>
+            <div aria-hidden="true" class="budget-divider"></div>
+            <p>構造の見通しと独立リリースも重視。技術・移行方法は未決定です。</p>
+          </aside>
+        </div>
+        <nav aria-label="この資料の目次">
+          <ul class="contents">
+            <li><a href="#questions">レビューしてほしいこと</a></li>
+            <li><a href="#service">サービス</a></li>
+            <li><a href="#capabilities">現行でできること</a></li>
+            <li><a href="#why">見直す理由</a></li>
+            <li><a href="#structure">構成の比較</a></li>
+            <li><a href="#infrastructure">インフラと月額</a></li>
+            <li><a href="#requirements">守りたい条件</a></li>
+            <li><a href="#tradeoffs">判断の難所</a></li>
+          </ul>
+        </nav>
+        <section aria-labelledby="questions-title" id="questions">
+          <div class="section-head">
+            <div>
+              <span class="num">01 / YOUR REVIEW</span>
+              <h2 id="questions-title">ここをレビューしてほしい</h2>
+            </div>
+            <p>優先順位や見落としも含め、率直な意見をお願いします。</p>
+          </div>
+          <div class="questions">
+            <div class="question">
+              <span class="qnum">01</span>
+              <h3>責務の境界は自然ですか？</h3>
+              <p>作品詳細の閲覧判定を一箇所に集めるなら、どこがよさそうでしょうか。</p>
+            </div>
+            <div class="question">
+              <span class="qnum">02</span>
+              <h3>公開ページの作り方は？</h3>
+              <p>検索で読めるHTMLと「開けば最新」、非公開化の反映をどう両立しますか。</p>
+            </div>
+            <div class="question">
+              <span class="qnum">03</span>
+              <h3>独立リリースの境界は？</h3>
+              <p>API互換性、変更の展開順、同一origin・別originの判断で気になる点はありますか。</p>
+            </div>
+            <div class="question">
+              <span class="qnum">04</span>
+              <h3>費用の増え方は妥当ですか？</h3>
+              <p>初期試算や成長時の費用に見落としはありますか。</p>
+            </div>
+            <div class="question">
+              <span class="qnum">05</span>
+              <h3>最初に検証すべきリスクは？</h3>
+              <p>
+                認証、購入者PDF、画像アップロード、決済を含め、早めに確かめるべき部分はどこですか。
+              </p>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="service-title" id="service">
+          <div class="section-head">
+            <div>
+              <span class="num">02 / SERVICE</span>
+              <h2 id="service-title">AmiLoopとは</h2>
+            </div>
+            <p>編み物の「作ったもの」と「作り方」をつなぐサービスです。</p>
+          </div>
+          <div class="intro-grid">
+            <div class="card">
+              <span aria-hidden="true" class="icon">作</span>
+              <h3>作品を見せる</h3>
+              <p>写真や使用した糸・針を記録し、参照した編み図を紹介する。</p>
+            </div>
+            <div class="card">
+              <span aria-hidden="true" class="icon">図</span>
+              <h3>編み図を届ける</h3>
+              <p>無料配布・有料販売が可能。公開初期は無料配布による集客を優先する。</p>
+            </div>
+            <div class="card">
+              <span aria-hidden="true" class="icon">探</span>
+              <h3>検索から見つける</h3>
+              <p>公開作品・編み図へのGoogle自然検索からの流入を目指す。</p>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="capabilities-title" id="capabilities">
+          <div class="section-head">
+            <div>
+              <span class="num">03 / CURRENT FEATURES</span>
+              <h2 id="capabilities-title">現行でできること</h2>
+            </div>
+            <p>
+              実装中の画面・API・権限判定から確認できた範囲です。ここをほぼ保って基盤を刷新したいです。
+            </p>
+          </div>
+          <div class="example">
+            <p>
+              利用例：公開作品を検索し、使用した編み図へ移動。会員登録後、無料編み図を入手してPDFを読む。
+            </p>
+          </div>
+          <div class="capability-grid">
+            <div class="card">
+              <h3>作品を探す・記録する</h3>
+              <p>
+                公開作品の閲覧・検索、作品写真や使用素材の記録、下書き・公開、編み図や外部出典の紐付け。
+              </p>
+            </div>
+            <div class="card">
+              <h3>編み図を探す・配布する</h3>
+              <p>
+                公開編み図の閲覧、編み図の作成・編集・公開。公開時は紹介文・画像・カテゴリ・PDFなどが必要。
+              </p>
+            </div>
+            <div class="card">
+              <h3>保存・無料入手・PDF</h3>
+              <p>
+                作品・編み図の保存、無料編み図の入手、ライブラリでの管理。PDFの取得権は保存とは別。
+              </p>
+            </div>
+            <div class="card">
+              <h3>アカウントと安心のための操作</h3>
+              <p>プロフィール、通知、通報・ブロック、アカウント削除申請・復元。</p>
+            </div>
+            <div class="card">
+              <h3>現行の有料販売</h3>
+              <p>有料購入、注文履歴、販売資格の確認、売上・受取設定（Stripe Connect）。</p>
+            </div>
+            <div class="card">
+              <h3>運営による対応</h3>
+              <p>通報対応、投稿や外部出典の非表示・復旧、対応履歴、事業者情報の審査。</p>
+            </div>
+          </div>
+          <h3 class="roles-title">利用者別に見ると</h3>
+          <table class="tradeoff">
+            <tbody>
+              <tr>
+                <th scope="row">未登録</th>
+                <td>公開作品・編み図・作者プロフィールを閲覧、キーワード検索。</td>
+                <td>保存、投稿、入手、PDF閲覧にはログインが必要です。</td>
+              </tr>
+              <tr>
+                <th scope="row">会員</th>
+                <td>保存、無料編み図の入手、ライブラリ、通知、通報・ブロック。</td>
+                <td>PDFは作者または有効な取得権がある場合。投稿にはユーザー名の設定が必要です。</td>
+              </tr>
+              <tr>
+                <th scope="row">作者（会員）</th>
+                <td>自分の作品・編み図を下書き／公開で作成・編集。編み図PDFを確認。</td>
+                <td>公開条件を満たす必要があり、有料販売には追加の販売資格が必要です。</td>
+              </tr>
+              <tr>
+                <th scope="row">運営</th>
+                <td>通報対応、対象の非表示・復旧、対応履歴と販売者情報の審査。</td>
+                <td>管理者権限が必要。一部の機微な操作では直前の再認証を求めます。</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="source-note">
+            この章はリポジトリの画面・API・権限処理から整理したものです。本番環境での稼働状況や決済サービスの接続状態は確認していません。
+          </p>
+        </section>
+        <section aria-labelledby="why-title" id="why">
+          <div class="section-head">
+            <div>
+              <span class="num">04 / MOTIVATION</span>
+              <h2 id="why-title">なぜ見直すのか</h2>
+            </div>
+            <p>問題の出発点は、画面とデータ処理の境界が見えにくいことです。</p>
+          </div>
+          <div class="reason">
+            <div>
+              <h3>いまの具体例：作品詳細</h3>
+              <p>
+                Next.jsのページがPrismaで作品を読み、閲覧できる人かどうかを判定します。作品取得APIにも同種の判定があります。画面とAPIの規則がずれない構造にしたいです。
+              </p>
+            </div>
+            <div>
+              <h3>目指したい状態</h3>
+              <p>
+                現行の基本機能を維持しつつ、フロントは表示と操作、バックは認証・認可・業務規則・永続化という責務を説明しやすくする。両者を別々にリリースできることも希望です。
+              </p>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="structure-title" id="structure">
+          <div class="section-head">
+            <div>
+              <span class="num">05 / STRUCTURE</span>
+              <h2 id="structure-title">現状と、検討中の境界</h2>
+            </div>
+            <p>右図は責務のイメージです。採用済みの構成ではありません。</p>
+          </div>
+          <div class="diagram-pair">
+            <figure aria-labelledby="current-caption">
+              <figcaption id="current-caption">現状｜Next.js中心の一体構成</figcaption>
+              <p class="fig-note">ページとAPI routeが同じアプリにあり、両方からデータへ進む。</p>
+              <div
+                aria-label="閲覧者からNext.jsへ。Next.jsのページとAPI routeがそれぞれ認証や閲覧判定を行い、Prismaでデータベースへアクセスする。PDFはAPIが非公開R2から取得する。"
+                class="flow"
+                role="img"
+              >
+                <div class="node">閲覧者・検索エンジン</div>
+                <div aria-hidden="true" class="arrow">↓</div>
+                <div class="node strong">
+                  <strong>Next.js アプリ</strong><small>画面とAPI routeを同時に配信</small>
+                </div>
+                <div aria-hidden="true" class="arrow">↓</div>
+                <div class="fork">
+                  <div class="node"><strong>ページ</strong><small>作品の読取・閲覧判定</small></div>
+                  <div class="node">
+                    <strong>API route</strong><small>作品の読取・閲覧判定</small>
+                  </div>
+                </div>
+                <div aria-hidden="true" class="arrow">↓</div>
+                <div class="node warm">
+                  <strong>Prisma → PostgreSQL</strong><small>PDFは認可後、非公開R2から配信</small>
+                </div>
+              </div>
+              <p class="diagram-foot">API契約はOpenAPI。認証はbetter-authを使用しています。</p>
+            </figure>
+            <figure aria-labelledby="proposal-caption">
+              <figcaption id="proposal-caption">分離案｜責務の境界を明確に</figcaption>
+              <p class="fig-note">独立リリースを目指す場合の概念図。配置や技術は未決定。</p>
+              <div
+                aria-label="閲覧者と検索エンジンはフロントエンドの公開HTMLを読む。フロントエンドはAPI契約を介してバックエンドと通信する。バックエンドが認証、認可、業務規則、Prisma、非公開R2へのアクセスを担当する。"
+                class="flow"
+                role="img"
+              >
+                <div class="node">閲覧者・検索エンジン</div>
+                <div aria-hidden="true" class="arrow">↓</div>
+                <div class="node strong">
+                  <strong>フロントエンド</strong
+                  ><small>公開HTML・画面表示・操作／独立リリース</small>
+                </div>
+                <div aria-hidden="true" class="arrow">↓</div>
+                <div class="node warm">
+                  <strong>API契約</strong><small>OpenAPI・互換性・エラー応答</small>
+                </div>
+                <div aria-hidden="true" class="arrow">↓</div>
+                <div class="node strong">
+                  <strong>バックエンド</strong><small>認証・認可・業務規則／独立リリース</small>
+                </div>
+                <div aria-hidden="true" class="arrow">↓</div>
+                <div class="fork">
+                  <div class="node">
+                    <strong>Prisma / DB</strong><small>作品・購入権など</small>
+                  </div>
+                  <div class="node"><strong>非公開R2</strong><small>認可後のPDF</small></div>
+                </div>
+              </div>
+              <p class="diagram-foot">
+                APIだけで画面を成立させる範囲、公開HTMLの作り方、同一originか別originかを検討します。
+              </p>
+            </figure>
+          </div>
+        </section>
+        <section aria-labelledby="infrastructure-title" id="infrastructure">
+          <div class="section-head">
+            <div>
+              <span class="num">06 / INFRASTRUCTURE &amp; COST</span>
+              <h2 id="infrastructure-title">インフラと月額の目安</h2>
+            </div>
+            <p>2026年12月の公式料金を確認。1ドル＝150円、30日、本番環境だけの概算です。</p>
+          </div>
+          <p class="cost-kicker">
+            本番インフラ費は月3,000円程度が理想。DBの24時間稼働を前提とした初期試算は約3,638円で、許容範囲です。
+          </p>
+          <h3>いま使うサービスと、分離後も使う仮案</h3>
+          <p class="muted">
+            現行はNext.js/OpenNextをひとつのCloudflare
+            Workerで配信し、NeonのPostgreSQL、R2の公開画像・非公開PDF・キャッシュ、Images
+            bindingのアップロード時変換、Cloudflare Email
+            Sendingを利用しています。分離案では同じCloudflareアカウントのWorkers
+            PaidをフロントとAPIで共有する想定です。サービスの追加や最終的な配置は未決定です。
+          </p>
+          <div
+            aria-label="仮案では閲覧者と検索エンジンがフロントの公開HTMLを見る。フロントはAPIのWorkerへ通信し、APIがNeon PostgreSQLとR2の公開画像、非公開PDF、キャッシュにアクセスする。Images変換とEmail Sendingも同じCloudflareアカウントで利用する。"
+            class="infra-flow"
+            role="img"
+          >
+            <div class="node">
+              <strong>閲覧者・Google検索</strong><small>公開ページ／会員操作</small>
+            </div>
+            <div aria-hidden="true" class="arrow">→</div>
+            <div class="node strong">
+              <strong>フロント Worker ＋ API Worker</strong
+              ><small>同じWorkers Paidアカウント／独立リリース</small>
+            </div>
+            <div aria-hidden="true" class="arrow">→</div>
+            <div class="node warm">
+              <strong>Neon ＋ R2</strong
+              ><small>DB／画像・非公開PDF・キャッシュ<br />Images変換・Email Sendingも利用</small>
+            </div>
+          </div>
+          <p class="source-note">
+            公開HTMLの生成方法は未決定です。静的アセットの配信はWorkersの課金対象外ですが、HTMLをWorkerで生成・取得する呼び出しはリクエストとCPUの見積もりに入れます。通知の定期処理もWorker利用量に含める仮定です。
+          </p>
+          <p class="muted">
+            初期（登録100人・月1万PV）：約3,638円／月。成長時（月10万PV・R2
+            100GB）：約4,100円／月。主な費用はNeonとWorkersです。ドメイン代・税・決済手数料・ステージング等は別途。
+          </p>
+          <details class="card">
+            <summary>試算の前提・サービス別料金・公式出典</summary>
+            <div class="assumptions">
+              <div class="card">
+                <h3>初期例：登録100人・月1万PV</h3>
+                <ul>
+                  <li>
+                    PVの約6割は検索流入と仮定。フロント＋API＋定期処理など計12万Workerリクエスト、平均CPU
+                    10ms／件＝120万ms。
+                  </li>
+                  <li>
+                    新規画像300枚／月。1枚から約0.4MBの画像と0.08MBのサムネイルを保存し、Images変換は2回／枚＝600回。
+                  </li>
+                  <li>
+                    新規PDF30件×3MB。R2総保管はキャッシュ等込みで平均1GB、Class A 5千回・Class B
+                    20万回。
+                  </li>
+                  <li>
+                    メール300通、DB本体0.5GB・DB転送1GB。Neon
+                    0.25CUが実働24時間／日＝180CU時間を基本とする。
+                  </li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>成長例：月10万PV・R2計100GB</h3>
+                <ul>
+                  <li>
+                    フロント＋API＋定期処理など計70万Workerリクエスト、平均CPU 10ms／件＝700万ms。
+                  </li>
+                  <li>
+                    新規画像3,000枚／月＝6,000変換。新規PDF300件×3MB。過去分とキャッシュを含めR2総保管は平均100GB。
+                  </li>
+                  <li>R2 Class A 10万回・Class B 300万回、メール5,000通、DB本体2GB・転送30GB。</li>
+                  <li>
+                    Neon
+                    0.25CUが実働24時間／日＝180CU時間。利用者数やPVだけからこの稼働時間は決まりません。
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <p class="cost-kicker">
+              <strong>24時間稼働を基本に置きます。</strong>
+              現行の5分ごとの保守処理はDBを照会し、編み図更新通知も仕様どおり毎分実行するとDBを照会します。Neonは無通信5分で休止するため、これらが継続すると休止しにくいと推測できます。8時間／日は費用差を見る参考比較であり、達成条件ではありません。
+            </p>
+            <h3>サービス別の概算（月額・本番のみ）</h3>
+            <table class="cost-table">
+              <thead>
+                <tr>
+                  <th scope="col">サービス</th>
+                  <th scope="col">料金と基本枠</th>
+                  <th scope="col">初期例：24時間／日</th>
+                  <th scope="col">成長例：24時間／日</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td data-label="サービス">Workers Paid</td>
+                  <td data-label="基本枠">
+                    同一アカウントで月$5。動的リクエスト1,000万回、CPU
+                    3,000万ms込み。超過は100万回$0.30、100万ms$0.02。
+                  </td>
+                  <td data-label="初期">
+                    $5 ≒ 750円<span class="cost-detail">12万回／120万ms</span>
+                  </td>
+                  <td data-label="成長">
+                    $5 ≒ 750円<span class="cost-detail">70万回／700万ms</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="サービス">Neon Launch</td>
+                  <td data-label="基本枠">
+                    $0.106／CU時間＋DB
+                    $0.35／GB月。転送500GB／プロジェクト込み。追加ブランチ等は別。
+                  </td>
+                  <td data-label="初期">
+                    $19.255 ≒ 2,888円<span class="cost-detail">180CU時間×$0.106＋0.5GB×$0.35</span>
+                  </td>
+                  <td data-label="成長">
+                    $19.78 ≒ 2,967円<span class="cost-detail">180CU時間×$0.106＋2GB×$0.35</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="サービス">R2 Standard</td>
+                  <td data-label="基本枠">
+                    10GB月、書込等Class A 100万回、読取等Class B
+                    1,000万回込み。2026年12月は超過保管$0.015／GB月、外向き転送無料。
+                  </td>
+                  <td data-label="初期">0円<span class="cost-detail">総保管1GB・操作枠内</span></td>
+                  <td data-label="成長">
+                    $1.35 ≒ 203円<span class="cost-detail">(100−10)GB×$0.015、操作枠内</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="サービス">Cloudflare Images変換</td>
+                  <td data-label="基本枠">
+                    無料プランは月5,000種類の変換まで。超えると新しい変換は失敗。Paidは5,000込み＋1,000変換$0.50。
+                  </td>
+                  <td data-label="初期">0円<span class="cost-detail">600変換</span></td>
+                  <td data-label="成長">
+                    $0.50 ≒ 75円<span class="cost-detail">Paidで(6,000−5,000)変換</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="サービス">Cloudflare Email Sending</td>
+                  <td data-label="基本枠">
+                    Workers Paidで月3,000通込み、超過1,000通$0.35。Resendは使わない想定。
+                  </td>
+                  <td data-label="初期">0円<span class="cost-detail">300通</span></td>
+                  <td data-label="成長">
+                    $0.70 ≒ 105円<span class="cost-detail">(5,000−3,000)通</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td data-label="サービス">Workersのログ・トレース</td>
+                  <td data-label="基本枠">
+                    Observabilityの共通枠：取込50GB／請求周期、保存10GB月。超過は別料金。
+                  </td>
+                  <td data-label="初期">0円<span class="cost-detail">仮に取込0.1GB</span></td>
+                  <td data-label="成長">0円<span class="cost-detail">仮に取込2GB</span></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td data-label="合計">合計</td>
+                  <td data-label="前提">Neon Launch・Images Paidの必要時課金を含む概算</td>
+                  <td data-label="初期">約3,638円／月</td>
+                  <td data-label="成長">約4,100円／月</td>
+                </tr>
+              </tfoot>
+            </table>
+            <p class="source-note">
+              各サービスの課金枠は契約・設定・請求時の丸めに従います。R2のStandard保管単価は2027年に$0.0185／GB月へ改定予定で、成長例のR2は約250円になります。初期例は理想の月3,000円を約638円上回りますが、許容する範囲です。
+            </p>
+            <h3 class="roles-title">Neon無料枠と稼働時間の参考比較</h3>
+            <div class="db-compare">
+              <div class="card">
+                <h3>Free・8時間／日なら</h3>
+                <strong>全体 約750円</strong>
+                <p>
+                  参考仮説の60CU時間・DB
+                  0.5GB・転送1GBは、Freeの100CU時間／月・1GB・5GB転送内。0.25CUなら月400実働時間まで。現行の定期DB照会では超過し得て、枠超過は停止・書込制限につながります。
+                </p>
+              </div>
+              <div class="card">
+                <h3>Launch・8時間／日なら</h3>
+                <strong>全体 約1,730円</strong>
+                <p>
+                  参考比較では0.25×8×30＝60CU時間。Neonは約980円、Workersは750円。通知・保守を維持しながらDB起床を減らせた場合の費用であり、目指す稼働時間ではありません。
+                </p>
+              </div>
+              <div class="card">
+                <h3>Launch・24時間／日なら</h3>
+                <strong>全体 約3,638円</strong>
+                <p>
+                  基本ケースは0.25×24×30＝180CU時間。Neonは約2,888円（DB
+                  0.5GB込み）。Workersと合わせて約3,600円を許容します。
+                </p>
+              </div>
+            </div>
+            <p class="muted">
+              費用の増え方を抑えるなら、公開HTMLや静的アセットを必要な範囲でキャッシュしつつ、保存後の再訪では最新を返す仕組みを検討します。画像は現行のアップロード時変換を活かし、R2の容量とキャッシュを確認します。NeonのCU時間・転送量やR2保管量が想定を超え始めたら、機能を保ったまま構成を見直します。安さのためにPDF認可や非公開化の反映を省きません。
+            </p>
+            <p class="source-note">
+              対象外：ドメイン代、税、決済手数料、ステージング環境、追加バックアップ・復元履歴、追加監視、外部スケジューラ等。Neonの稼働時間、ログ量、Imagesの課金適用は未実測。公開初期は無料編み図を優先し、有料販売の本格化は後で判断します。
+            </p>
+            <h3 class="roles-title">公式料金・制限の出典（2026年12月確認）</h3>
+            <ul class="sources">
+              <li>
+                <a href="https://developers.cloudflare.com/workers/platform/pricing/"
+                  >Cloudflare Workers料金</a
+                >、<a href="https://developers.cloudflare.com/observability/pricing/"
+                  >Observability料金</a
+                >
+              </li>
+              <li>
+                <a href="https://neon.com/docs/introduction/plans"
+                  >Neonのプラン・無料枠・超過時の動作</a
+                >、<a href="https://neon.com/pricing">Neon料金</a>
+              </li>
+              <li>
+                <a href="https://developers.cloudflare.com/r2/pricing/">Cloudflare R2料金</a>、<a
+                  href="https://developers.cloudflare.com/images/pricing/"
+                  >Cloudflare Images料金</a
+                >、<a href="https://developers.cloudflare.com/email-service/platform/pricing/"
+                  >Cloudflare Email Service料金</a
+                >
+              </li>
+            </ul>
+          </details>
+        </section>
+        <section aria-labelledby="requirements-title" id="requirements">
+          <div class="section-head">
+            <div>
+              <span class="num">07 / NON-NEGOTIABLES</span>
+              <h2 id="requirements-title">守りたい条件</h2>
+            </div>
+            <p>分離する場合も、利用者から見た動作と安全性を保ちます。</p>
+          </div>
+          <div class="constraint-grid">
+            <div class="card">
+              <h3>公開ページは、開けば最新</h3>
+              <p>
+                作品・編み図を保存した後、新たにページを開いた閲覧者には最新の公開内容を表示。開きっぱなしの画面の自動更新は不要です。
+              </p>
+            </div>
+            <div class="card">
+              <h3>検索で読める公開HTML</h3>
+              <p>
+                検索エンジンが作品・編み図の内容とメタデータを読めること。Googleの再取得時期は制御できないため、検索結果への反映遅延は許容し、サイトマップなどを検討します。
+              </p>
+            </div>
+            <div class="card">
+              <h3>非公開情報を混ぜない</h3>
+              <p>
+                下書き、非公開化した内容、購入者向け情報、PDFを公開HTMLや共有キャッシュに載せない。公開状態の変更も適切に反映します。
+              </p>
+            </div>
+            <div class="card">
+              <h3>PDFは権限を確認して配信</h3>
+              <p>
+                編み図PDFは非公開R2に置き、ログインと作者または有効な取得権をバック側で確認してから閲覧・ダウンロード。標準PDFビューア向けのRange対応も保ちます。
+              </p>
+            </div>
+            <div class="card">
+              <h3>別々にリリースできる</h3>
+              <p>
+                片方だけを更新しても一時的に旧版と新版が動くよう、APIの互換性と変更の展開順を考えます。
+              </p>
+            </div>
+            <div class="card">
+              <h3>認証の境界を明確に</h3>
+              <p>
+                Cookie、セッション、CSRF/CORS、originの扱いを配信構成と一緒に決めます。画面側の表示制御だけを権限判定にしません。
+              </p>
+            </div>
+          </div>
+        </section>
+        <section aria-labelledby="tradeoffs-title" id="tradeoffs">
+          <div class="section-head">
+            <div>
+              <span class="num">08 / TRADE-OFFS</span>
+              <h2 id="tradeoffs-title">判断の難所</h2>
+            </div>
+            <p>方向性だけでは解けない点を、先に見えるようにします。</p>
+          </div>
+          <table class="tradeoff">
+            <tbody>
+              <tr>
+                <th scope="row">公開HTML</th>
+                <td>検索で読めるHTMLと、保存後に開けば最新の内容。</td>
+                <td>生成方法、キャッシュ更新、非公開化時の反映を一緒に設計する必要があります。</td>
+              </tr>
+              <tr>
+                <th scope="row">独立リリース</th>
+                <td>フロントとバックを別々のタイミングで変更できる。</td>
+                <td>API変更で旧版が壊れない互換期間や契約テストが必要です。</td>
+              </tr>
+              <tr>
+                <th scope="row">認証・ファイル</th>
+                <td>購入者だけにPDFを届け、画面とAPIで同じ規則を使う。</td>
+                <td>originとCookie、認可、R2配信の責務をどこに置くか決める必要があります。</td>
+              </tr>
+              <tr>
+                <th scope="row">公開初期の費用</th>
+                <td>月3,000円程度が理想（固定上限ではない）。</td>
+                <td>
+                  月3,000円を固定上限とせず、基本機能と安全性を保ちながら費用の増え方を確認します。
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div aria-label="未決定の技術例" class="pill-row">
+            <span class="pill">React + Vite：例</span><span class="pill">Hono：例</span
+            ><span class="pill">技術選定・移行順序：未決定</span>
+          </div>
+        </section>
+      </main>
+      <footer><span>AmiLoop / 構成見直しの相談資料</span><span>検討用・技術選定前</span></footer>
+    </div>
+  </body>
+</html>
