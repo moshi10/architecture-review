@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <meta content="light" name="color-scheme" />
-    <title>AmiLoop｜構成見直しの相談資料</title>
+    <title>AmiLoop｜プロダクトとアーキテクチャの整理</title>
     <style>
       :root {
         --paper: #f7f5ef;
@@ -847,6 +847,14 @@
       .source-list { margin: 8px 0 0; padding-left: 1.4em; font-size: 13px; }
       .source-list li { margin: 5px 0; }
       .source-list a { color: var(--green); }
+      .part-head { margin-top: 86px; padding: 22px 26px; border-radius: 20px; background: var(--pale); border-left: 6px solid var(--green); }
+      .part-head .part-name { display: block; color: var(--green); font: 700 clamp(21px, 3vw, 28px) Georgia, 'Yu Mincho', serif; }
+      .part-head p { margin: 5px 0 0; color: var(--muted); font-size: 14px; }
+      .part-head + section { margin-top: 34px; }
+      #part-options { background: var(--blush); border-left-color: var(--clay); }
+      #part-options .part-name { color: #8a432d; }
+      @media (max-width: 760px) { .part-head { margin-top: 58px; padding: 18px; } }
+      @media print { .part-head { margin-top: 25px; padding: 12px; break-after: avoid; } }
       @media (max-width: 760px) { .candidate .fork { grid-template-columns: 1fr; } }
       @media (max-width: 520px) { .matrix, .matrix tbody, .matrix tr, .matrix th, .matrix td { display: table-cell; width: auto !important; } .matrix { display: table; } .matrix tbody { display: table-row-group; } .matrix tr { display: table-row; } .matrix th, .matrix td { padding: 10px; } }
       @media print { .matrix-wrap { overflow: visible; } .matrix { min-width: 0; } details { break-inside: avoid; } }
@@ -857,44 +865,156 @@
     <div class="page">
       <header>
         <div class="brand">AmiLoop <span aria-hidden="true">✳</span></div>
-        <span class="tag">アーキテクチャレビュー用・検討中</span>
+        <span class="tag">プロダクトとアーキテクチャの相談資料</span>
       </header>
       <main>
         <div class="hero">
           <div>
-            <p class="eyebrow">Architecture review / discussion draft</p>
-            <h1>AmiLoopの初回公開前にAPIを分けるべきか</h1>
-            <p class="lead">作品詳細ページとAPIは、それぞれ「誰がこの作品を見られるか」を判定しています。今のNext.js内で判定を共通化すれば十分か、APIを独立させる理由があるかを検討します。</p>
-            <p class="muted">調査対象：アプリのソース <span class="code-ref">04379d2</span>。本番の稼働状況と性能は未確認。</p>
+            <p class="eyebrow">AmiLoop / product &amp; architecture</p>
+            <h1>AmiLoopのサービスと今後の構成</h1>
+            <p class="lead">作品を残し、作り方を辿り、次の作品につなげるAmiLoopについて、プロダクトの目的からシステム要件、現行構成、今後の選択肢までを整理しました。</p>
+            <p class="muted">エンジニアの友人との設計相談用。現行実装はアプリのソース <span class="code-ref">04379d2</span> を確認しています。</p>
           </div>
-          <aside class="hero-note" aria-label="レビューの焦点">
-            <span class="mini-label">今回の判断</span>
-            <strong>公開までに直す範囲と<br>APIを分ける条件</strong>
-            <p>公開状態の変更を反映できるか、PDFの取得権を守れるか、一人で運用できるかを基準に比較する。</p>
+          <aside class="hero-note" aria-label="資料の読み方">
+            <span class="mini-label">この資料の流れ</span>
+            <strong>何を作るか<br>何を満たすか<br>どう実現するか</strong>
+            <p>サービスの方針、実装で確認できた事実、今後の設計案を分けて示します。</p>
             <div aria-hidden="true" class="budget-divider"></div>
-            <p>公開初期の本番インフラ費は月3,000円程度が理想。固定上限ではない。</p>
+            <p>技術選定と構成の変更範囲は未決定です。</p>
           </aside>
         </div>
         <nav aria-label="この資料の目次"><ul class="contents">
-          <li><a href="#background">1 背景・目的</a></li><li><a href="#current">2 現行構成</a></li>
-          <li><a href="#issues">3 現状の課題</a></li><li><a href="#functional">4 機能要件</a></li>
-          <li><a href="#nonfunctional">5 非機能要件</a></li><li><a href="#candidates">6 構成候補</a></li>
-          <li><a href="#comparison">7 比較</a></li><li><a href="#review">8 相談事項</a></li><li><a href="#appendix">補足</a></li>
+          <li><a href="#part-product">第1部 プロダクト概要</a></li>
+          <li><a href="#part-requirements">第2部 システム要件</a></li>
+          <li><a href="#part-current">第3部 現行アーキテクチャ</a></li>
+          <li><a href="#part-options">第4部 アーキテクチャの検討</a></li>
+          <li><a href="#appendix">補足・出典</a></li>
         </ul></nav>
 
-        <section id="background" aria-labelledby="background-title">
-          <div class="section-head"><div><span class="num">01 / CONTEXT</span><h2 id="background-title">背景：まず作品を公開し、販売は後から検証する</h2></div><p>公開の順序を踏まえ、今どこまで構成を変える必要があるかを考える。</p></div>
+        <div class="part-head" id="part-product"><span class="part-name">第1部：プロダクト概要</span><p>何を作るのか</p></div>
+
+        <section id="purpose" aria-labelledby="purpose-title">
+          <div class="section-head"><div><span class="num">01 / PURPOSE</span><h2 id="purpose-title">サービスの背景・目的：作品と作り方を後から探せるようにする</h2></div><p>プロダクト文書にある想定と目的。</p></div>
+          <p class="section-intro">SNSで見つけた編み物作品や制作情報は、時間がたつと探し直しにくくなります。AmiLoopは作品を一件ずつ蓄積し、使った糸や編み図の出典まで辿れる形にします。以下はサービスが応えたい要求であり、利用者調査で実証済みの課題という意味ではありません。</p>
           <div class="intro-grid">
-            <div class="card"><h3>1. AmiLoopで扱うもの</h3><p>利用者が編んだものを写真や制作情報とともに「作品」として残す。使った編み図があれば作品から辿れる。サービス全体では、作者本人による編み図の無料配布・有料販売も扱う。</p></div>
-            <div class="card"><h3>2. 最初に公開するもの</h3><p>まず作品の投稿と公開・共有を始める。共有URLを受け取った人はログインせずに作品、制作情報、編み図の出典を読める。有料編み図の販売・購入・決済は初回公開に含めず、協力作家と後から検証する。</p></div>
-            <div class="card"><h3>3. 今、構成を相談する理由</h3><p>現行コードでは、作品を誰に見せるかを詳細ページとAPIがそれぞれ判定する。公開前にこの判定を共通化したい。そのためにNext.js内を直せば足りるか、APIを独立させる必要があるかを判断したい。</p></div>
+            <div class="card"><h3>編んだ人</h3><p>写真、説明、使用した糸や針、制作状態を作品ごとに残し、後から見返したい。</p></div>
+            <div class="card"><h3>作品を見た人</h3><p>気になった作品の制作情報や編み図の出典を知り、次に編むものを探したい。</p></div>
+            <div class="card"><h3>編み図の作者</h3><p>本人が作った編み図を届け、利用者が編んだ作品を制作例として見てもらいたい。</p></div>
           </div>
-          <p class="source-note"><span class="label">文書で確認</span> 事業・公開順序はアプリの <span class="code-ref">docs/product/concept.md</span> と <span class="code-ref">docs/product/roadmap.md</span> に基づく。初回公開の実際の設定・提供状態は未確認。</p>
-          <div class="example" style="margin-top:18px"><p><strong>この章の結論：</strong>初回公開に必要な作品の表示とアクセス制御を安全に整える。そのための変更をNext.js内で行うか、API分離まで進めるかが今回の相談事項。</p></div>
+          <p class="source-note">根拠：<span class="code-ref">docs/product/concept.md</span>、<span class="code-ref">docs/product/requirements.md</span>。</p>
+        </section>
+
+        <section id="experience" aria-labelledby="experience-title">
+          <div class="section-head"><div><span class="num">02 / EXPERIENCE</span><h2 id="experience-title">ユーザー体験：作品から次の作品へつながる</h2></div><p>AmiLoopが目指す中心的な体験。</p></div>
+          <figure><figcaption>作品と編み図の循環</figcaption><p class="fig-note">有料販売を含む、サービス全体の目標像です。初回公開の提供範囲は後の章で示します。</p>
+            <div class="infra-flow" role="img" aria-label="誰かの公開作品を見つけ、制作情報や編み図を確認し、編み図を入手して編み、自分の作品を公開する。その作品が次の人の発見につながる。">
+              <div class="node"><strong>作品を見つける</strong><small>共有URL・一覧・検索</small></div>
+              <div class="arrow" aria-hidden="true">→</div>
+              <div class="node strong"><strong>作り方を辿る</strong><small>制作情報・編み図の出典</small></div>
+              <div class="arrow" aria-hidden="true">→</div>
+              <div class="node warm"><strong>編み、自分の作品を残す</strong><small>次の人の制作例になる</small></div>
+            </div>
+          </figure>
+          <div class="example" style="margin-top:16px"><p><strong>具体例：</strong>公開作品を見た人が、作品に記録された糸や編み図の出典を確認する。編み図を入手して編んだら、その作品を自分の記録として公開する。新しい作品が、別の人にとっての制作例になる。</p></div>
+          <p class="source-note">作品には編み図を紐付けなくてもかまいません。外部の編み図は正規ページや書籍の情報を出典として扱います。</p>
+        </section>
+
+        <section id="content" aria-labelledby="content-title">
+          <div class="section-head"><div><span class="num">03 / DOMAIN</span><h2 id="content-title">ドメインモデル：作品と編み図を分けて扱う</h2></div><p>二つの情報を分け、関連を辿れるようにする。</p></div>
+          <div class="diagram-pair">
+            <div class="card"><span class="icon" aria-hidden="true">作</span><h3>作品</h3><p>利用者が編んでいる、または編んだものを一件単位で記録します。写真、説明、糸・針、制作状態などを持ち、公開・非公開を選べます。編み図の登録は任意です。</p></div>
+            <div class="card"><span class="icon" aria-hidden="true">図</span><h3>編み図</h3><p>作者本人が登録する作り方です。説明・画像とPDFを持ち、無料配布または有料販売します。編み図のページから、その編み図を使った公開作品を制作例として辿れます。</p></div>
+          </div>
+          <h3 class="subhead">中心となる情報の関係</h3>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>情報</th><th>役割</th><th>つながり</th></tr></thead><tbody>
+            <tr><th>利用者</th><td>作品を残す人、編み図の作者、入手者を兼ねる。</td><td>一人が複数の作品・編み図を持てる。</td></tr>
+            <tr><th>作品（Project）</th><td>制作物の写真・説明・素材を記録する。</td><td>編み図への参照は任意で一件。編み図なしでも成立する。</td></tr>
+            <tr><th>編み図（Pattern）</th><td>作者本人が提供するPDF付きの作り方。</td><td>複数の作品から参照され、制作例を蓄積できる。</td></tr>
+            <tr><th>取得権（PatternPurchase）</th><td>無料入手・有料購入後の利用権を表す。</td><td>利用者と編み図を結び、ライブラリとPDF閲覧に使う。</td></tr>
+          </tbody></table></div>
+          <h3 class="subhead">作品に記録できる編み図の出典</h3>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>出典</th><th>扱い</th><th>理由</th></tr></thead><tbody>
+            <tr><th>AmiLoop内の編み図</th><td>作品から編み図へリンクする。編み図からは関連する公開作品を制作例として表示する。</td><td>作品と作り方を行き来できる。</td></tr>
+            <tr><th>外部のWebページ・書籍</th><td>正規ページのURL、または書名・著者・掲載ページなどの出典情報を記録する。</td><td>第三者の編み図そのものを転載せず、元の出典を案内する。</td></tr>
+            <tr><th>編み図なし</th><td>作品だけを登録できる。</td><td>オリジナル作品や出典のない制作も記録できる。</td></tr>
+          </tbody></table></div>
+        </section>
+
+        <section id="roadmap" aria-labelledby="roadmap-title">
+          <div class="section-head"><div><span class="num">04 / SCOPE</span><h2 id="roadmap-title">公開計画・スコープ：作品の共有から始める</h2></div><p>実装済みの機能と、利用者に提供する順序は異なります。</p></div>
+          <div class="intro-grid">
+            <div class="card"><span class="label">初回公開</span><h3 style="margin-top:12px">作品の記録と発見</h3><p>投稿者が作品を公開し、共有URLを受け取った人がログインせずに写真、制作情報、編み図の出典を確認できる状態を目指します。初期作品を用意し、既存の検索や保存を活用します。</p></div>
+            <div class="card"><span class="label hope">次の段階</span><h3 style="margin-top:12px">少数の有料販売を検証</h3><p>協力作家の編み図で、購入からライブラリでのPDF利用までを確認します。決済・取得権・売上の整合性に加え、返金や問い合わせの運用も確かめます。</p></div>
+            <div class="card"><span class="label open">将来候補</span><h3 style="margin-top:12px">利用状況に応じて拡張</h3><p>検索・推薦の改善、コメント、フォロー、作品単位の詳しい進捗記録などは、利用時の困りごとが見えてから検討します。</p></div>
+          </div>
+          <div class="example" style="margin-top:18px"><p><strong>初回公開の対象外：</strong>AmiLoop内での有料編み図の販売登録・購入・決済。外部の正規販売ページは作品の出典として案内できます。無料編み図を初回から提供する範囲は未決定です。</p></div>
+        </section>
+
+        <div class="part-head" id="part-requirements"><span class="part-name">第2部：システム要件</span><p>何を満たす必要があるのか</p></div>
+
+        <section id="people" aria-labelledby="people-title">
+          <div class="section-head"><div><span class="num">05 / FUNCTIONAL</span><h2 id="people-title">機能要件・利用者別権限</h2></div><p>同じ会員が作品投稿者と編み図の作者を兼ねられます。</p></div>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>機能</th><th>必要な動作</th><th>公開順序</th></tr></thead><tbody>
+            <tr><th>作品の記録・発見</th><td>作品に写真・制作情報・任意の出典を残し、公開作品を匿名で閲覧・検索できる。</td><td>初回公開の中心</td></tr>
+            <tr><th>編み図の提供</th><td>作者がPDF付き編み図を公開し、無料入手または有料購入した人がライブラリから利用できる。</td><td>無料提供の初回範囲は要確認。有料は後段</td></tr>
+            <tr><th>安全な利用</th><td>本人だけが投稿を編集し、通報・ブロック・運営による非表示に対応する。</td><td>公開前に必要な範囲を確認</td></tr>
+          </tbody></table></div>
+          <h3 class="subhead">利用者別の操作と権限</h3>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>立場</th><th>主な操作</th><th>権限の境界</th></tr></thead><tbody>
+            <tr><th>未登録の閲覧者</th><td>公開作品・編み図・作者プロフィールを見る。作品や編み図を探す。</td><td>非公開の作品や編み図、取得者向けPDFは見られない。</td></tr>
+            <tr><th>会員</th><td>作品を登録・編集する。作品や編み図を保存し、無料編み図を入手する。取得済み編み図はライブラリで管理する。</td><td>投稿にはユーザー名の設定が必要。保存とPDFの取得権は別。</td></tr>
+            <tr><th>編み図の作者</th><td>本人の編み図を作成・編集し、無料配布または有料販売する。</td><td>有料販売には追加の販売資格が必要。他人の編み図の代理登録はしない。</td></tr>
+            <tr><th>運営</th><td>通報への対応、対象の非表示・復旧、販売者情報の確認を行う。</td><td>管理者権限が必要。機微な操作では直前の再認証を求める。</td></tr>
+          </tbody></table></div>
+          <p class="source-note">上表はアプリで実装されている操作を整理したものです。初回公開で全てを提供するという意味ではありません。</p>
+        </section>
+
+        <section id="principles" aria-labelledby="principles-title">
+          <div class="section-head"><div><span class="num">06 / RULES</span><h2 id="principles-title">ビジネスルール：出典、公開範囲、取得権を守る</h2></div><p>サービスの信頼に関わる基本的なルール。</p></div>
+          <div class="constraint-grid">
+            <div class="card"><h3>第三者の編み図は転載しない</h3><p>AmiLoopに編み図を登録できるのは作者・販売者本人です。外部の編み図は、作品に正規の出典情報として記録します。</p></div>
+            <div class="card"><h3>公開範囲と取得権を分ける</h3><p>公開作品・編み図は未登録でも見られます。編み図PDFは、無料でも入手手続きを経た会員、または有効な購入権を持つ会員と作者に限って提供します。</p></div>
+            <div class="card"><h3>入手済みの編み図は継続して使える</h3><p>通常の販売停止や作者の退会後も、取得済みの利用者への提供を原則として続けます。返金、権利侵害、運営停止などには例外があります。</p></div>
+            <div class="card"><h3>通報とブロックに対応する</h3><p>権利侵害や迷惑行為への連絡・通報を受け、運営が対象を非表示にできます。利用者同士のブロックも用意します。</p></div>
+            <div class="card"><h3>保存と取得は異なる</h3><p>作品・編み図の保存は後から探すための操作です。編み図PDFへのアクセスには、無料入手または有料購入による有効な取得権が必要です。</p></div>
+            <div class="card"><h3>有料販売には資格と注文記録が必要</h3><p>作家の販売資格を確認し、購入時は注文と取得権、売上を対応させます。決済完了画面の表示だけで取得権を確定しません。</p></div>
+          </div>
+          <p class="source-note">日常の短文投稿を流すタイムラインは現行の対象外です。作品を蓄積し、後から探せることを優先します。</p>
+        </section>
+
+        <section id="nonfunctional" aria-labelledby="nonfunctional-title">
+          <div class="section-head"><div><span class="num">07 / CONSTRAINTS</span><h2 id="nonfunctional-title">非機能要件・制約</h2></div><p>必須・希望・許容できる妥協・未決定を明示する。</p></div>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>領域</th><th>位置づけ</th><th>判断に使う条件</th></tr></thead><tbody>
+            <tr><th>保守性・変更容易性</th><td><span class="label hope">希望</span></td><td>閲覧規則・業務規則の変更箇所が説明でき、ページとAPIの振る舞いを揃えられる。独立サービス化は必須とはしない。</td></tr>
+            <tr><th>デプロイ・リリース</th><td><span class="label hope">希望</span></td><td>画面とバックエンドの独立リリースを希望。ただし、互換管理・運用負荷と比較して必要性を判断する。</td></tr>
+            <tr><th>SEO・公開HTML</th><td><span class="label">必須</span></td><td>作品・編み図の公開内容とmetadataを検索エンジンが読めるHTMLで提供。保存後に新しく開いた閲覧者には最新の公開内容を返す。</td></tr>
+            <tr><th>公開状態の反映</th><td><span class="label">必須</span></td><td>下書き・非公開・購入者向け情報を公開HTMLや共有cacheへ混ぜない。非公開化時は適切に反映。</td></tr>
+            <tr><th>認証・認可</th><td><span class="label">必須</span></td><td>サーバー側で所有者・管理者・取得権を確認。現行はhost-only Cookieとsame-originの変更要求を前提にする。PDFは非公開R2から認可後に配信し、Range対応を維持。分離時はCookie、CSRF/CORSを再設計。</td></tr>
+            <tr><th>データ整合性</th><td><span class="label">必須</span></td><td>無料取得も有料購入も有効な取得権でPDFアクセスを制御。有料では注文・取得権・売上をStripe Webhookで確定し、再送時の二重付与を防ぐ。分離してもこの責務を一つの処理境界に保つ。</td></tr>
+            <tr><th>パフォーマンス</th><td><span class="label open">未決定</span></td><td>PV・応答時間の目標と実測値は未確認。公開HTMLや画像cacheは鮮度・非公開化と一緒に検討する。</td></tr>
+            <tr><th>インフラ費</th><td><span class="label hope">希望</span></td><td>公開初期の本番は月3,000円程度が理想で固定上限ではない。既存試算の約3,638円も許容。安全性や基本機能を費用のために省かない。</td></tr>
+            <tr><th>個人開発・運用負荷</th><td><span class="label hope">希望</span></td><td>デプロイ、監視、障害切り分け、移行を一人で扱える範囲にする。サービス分割による常時運用の増分を評価する。</td></tr>
+            <tr><th>許容できる妥協</th><td><span class="label hope">希望の範囲</span></td><td>検索結果への反映遅延、開きっぱなしの画面の自動更新なし、月3,000円超の初期費用は許容。権限確認と公開状態の反映は妥協しない。</td></tr>
+          </tbody></table></div>
+          <p class="section-intro" style="margin-top:16px"><span class="label">現行の実装</span> PDF配信はinline表示とdownloadで認可処理を共有し、Rangeに応答する。アップロード途中の部分失敗はR2削除タスクで再試行する。こうした安全性・回復性は候補を比較する際の移行対象に含める。</p>
+          <p class="source-note">出典：既存レビュー資料の希望・制約、アプリの <span class="code-ref">docs/product/requirements.md</span>、<span class="code-ref">docs/spec/tech.md</span>。数値目標がない項目は仮に設定していない。</p>
+        </section>
+
+        <div class="part-head" id="part-current"><span class="part-name">第3部：現行アーキテクチャ</span><p>現在どう実現しているのか</p></div>
+
+        <section id="status" aria-labelledby="status-title">
+          <div class="section-head"><div><span class="num">08 / IMPLEMENTED</span><h2 id="status-title">ソースで確認できる実装範囲</h2></div><p>ソースで確認した範囲と、公開の判断を区別する。</p></div>
+          <div class="capability-grid">
+            <div class="card"><h3>作品の記録と発見</h3><p>作品の作成・編集、画像、公開範囲、出典の登録、一覧・検索、プロフィールでの表示、保存などが実装されています。</p></div>
+            <div class="card"><h3>編み図の配布と購入</h3><p>編み図の作成・公開、無料入手、ライブラリ、認可付きPDF配信、有料購入、注文・売上の管理などが実装されています。</p></div>
+            <div class="card"><h3>アカウントと安心のための操作</h3><p>メール・Googleでの認証、通知、通報・ブロック、退会と復元、運営による非表示・審査の操作が実装されています。</p></div>
+            <div class="card"><h3>公開前に残る確認</h3><p>初回公開環境で有料販売を停止する設定、初期作品の準備、権利確認などの方針を実際の環境で確認する必要があります。</p></div>
+          </div>
+          <p class="source-note"><span class="label">コード・仕様で確認</span> 実装状況はリポジトリを調査した範囲です。本番の稼働や決済サービスの接続状態は確認していません。</p>
         </section>
 
         <section id="current" aria-labelledby="current-title">
-          <div class="section-head"><div><span class="num">02 / AS IS</span><h2 id="current-title">現行：Next.jsとAPIが同じWorkerで動く</h2></div><p>ソースとstaging設定で確認できた構成。production設定は未確認。</p></div>
+          <div class="section-head"><div><span class="num">09 / AS IS</span><h2 id="current-title">アプリケーション構成とインフラ構成</h2></div><p>ソースとstaging設定で確認できた構成。production設定は未確認。</p></div>
           <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>領域</th><th>現在の実装・責務</th><th>主な依存</th></tr></thead><tbody>
             <tr><th>画面</th><td>Next.js App Router / React。公開詳細ページはサーバーでDBを読み、会員状態に応じて描画する。</td><td>better-auth、Prisma、機能別lib</td></tr>
             <tr><th>API・業務処理</th><td>Next.js route handler。入力、認証・認可、購入・取得、アップロード、運営操作を処理する。OpenAPIからクライアント型を生成。</td><td>Prisma、Stripe、R2、Email</td></tr>
@@ -916,7 +1036,7 @@
         </section>
 
         <section id="issues" aria-labelledby="issues-title">
-          <div class="section-head"><div><span class="num">03 / PROBLEMS</span><h2 id="issues-title">課題：閲覧規則と周辺処理の変更が複数箇所に及ぶ</h2></div><p>確認したコードと、そこから想定する影響を分ける。</p></div>
+          <div class="section-head"><div><span class="num">10 / ISSUES</span><h2 id="issues-title">現状の課題：閲覧規則と周辺処理の変更が複数箇所に及ぶ</h2></div><p>確認したコードと、そこから想定する影響を分ける。</p></div>
           <div class="capability-grid">
             <div class="card evidence"><h3>作品詳細の閲覧判定が2経路にある</h3><p><span class="label">確認済み</span> <span class="code-ref">app/projects/[id]/page.tsx</span> はPrismaで取得し、公開・非表示・所有者・管理者・ブロックを判定。<span class="code-ref">app/api/projects/[id]/route.ts</span> のGETも同種の取得と判定を行う。</p><p><span class="label hypothesis">課題・影響</span> 規則の変更時に両経路の修正と確認が必要。片側だけ変更すれば画面とAPIの表示範囲がずれ得る。例えば、作者が作品を非公開にした後、匿名の閲覧者には両方が404を返すかを確認する。</p></div>
             <div class="card evidence"><h3>編み図詳細にも表示と取得権の境界がある</h3><p><span class="label">確認済み</span> <span class="code-ref">app/patterns/[id]/page.tsx</span> と <span class="code-ref">app/api/patterns/[id]/route.ts</span> に公開・非表示・ブロック判定がある。ページは購入権と販売資格も取得。PDFは別の共通処理 <span class="code-ref">lib/patterns/pattern-pdf-delivery.ts</span> が認可する。</p><p><span class="label hypothesis">課題・影響</span> 公開情報と購入者向け情報を横断的に変更する際、複数入口の一貫性を確認する必要がある。PDF認可は既に共通化されており、全規則が重複しているわけではない。</p></div>
@@ -928,39 +1048,10 @@
           <p class="source-note"><span class="label hypothesis">維持時の懸念</span> 機能追加に伴い、ページ・API・外部連携をまたぐ変更箇所が増える可能性がある。まず内部の共通化で解消できる範囲を評価する。</p>
         </section>
 
-        <section id="functional" aria-labelledby="functional-title">
-          <div class="section-head"><div><span class="num">04 / FUNCTIONAL</span><h2 id="functional-title">機能要件：公開閲覧と権利付き配信を両立する</h2></div><p>初回公開の範囲と、実装済み・将来の範囲を分ける。</p></div>
-          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>利用者・機能</th><th>初回公開で必要</th><th>後段・将来</th></tr></thead><tbody>
-            <tr><th>匿名閲覧者</th><td>公開作品のURL、一覧、制作情報・出典の閲覧。既存検索を活用。公開状態の変更を反映する。</td><td>検索・推薦の拡張。</td></tr>
-            <tr><th>会員・投稿者</th><td>作品登録・編集、公開範囲、画像、任意の編み図出典。既存の保存機能を活用。本人のみ下書きを編集。</td><td>フォロー、コメント、作品単位の詳しい進捗。</td></tr>
-            <tr><th>編み図作者・取得者</th><td>有料販売は初回公開で提供しない。既存実装には編み図作成、無料claim、ライブラリ、認可付きPDF配信がある。</td><td>協力作家による少数の有料販売。決済、取得権、返金、売上、販売者審査を運用ごと検証。</td></tr>
-            <tr><th>運営</th><td>権利侵害等の連絡受付、通報対応、公開制御。管理操作は管理者に限定。</td><td>販売規模に応じた審査・返金・送金の運用強化。</td></tr>
-          </tbody></table></div>
-          <h3 class="subhead">権限を決める状態は用途ごとに異なる</h3>
-          <div class="reason"><div><h3>公開ページと投稿操作</h3><p>公開作品・編み図は匿名でも閲覧できる。下書きや非表示は所有者・管理者の扱いを分け、投稿・編集ではログインと所有権を確認する。投稿にはユーザー名の設定が必要。運営の重要操作には直前認証も要求する。</p></div><div><h3>入手済み編み図のPDF</h3><p>無料でもclaim後に <span class="code-ref">PatternPurchase.status = ACTIVE</span> が必要。有料はStripe Webhookの処理後に取得権が付与される。管理者ロールだけではPDFを開けず、通常の販売停止後も既取得者の権利は維持する。</p></div></div>
-          <p class="source-note"><span class="label">実装済みと計画を区別</span> 機能の存在は画面・API・<span class="code-ref">docs/product/requirements.md</span>、公開順序は <span class="code-ref">docs/product/roadmap.md</span> に基づく。無料編み図を初回公開で提供するかは資料間で読み切れず、確認事項とする。</p>
-        </section>
-
-        <section id="nonfunctional" aria-labelledby="nonfunctional-title">
-          <div class="section-head"><div><span class="num">05 / CONSTRAINTS</span><h2 id="nonfunctional-title">非機能要件：安全性と鮮度を必須にする</h2></div><p>必須・希望・許容できる妥協・未決定を明示する。</p></div>
-          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>領域</th><th>位置づけ</th><th>判断に使う条件</th></tr></thead><tbody>
-            <tr><th>保守性・変更容易性</th><td><span class="label hope">希望</span></td><td>閲覧規則・業務規則の変更箇所が説明でき、ページとAPIの振る舞いを揃えられる。独立サービス化は必須とはしない。</td></tr>
-            <tr><th>デプロイ・リリース</th><td><span class="label hope">希望</span></td><td>画面とバックエンドの独立リリースを希望。ただし、互換管理・運用負荷と比較して必要性を判断する。</td></tr>
-            <tr><th>SEO・公開HTML</th><td><span class="label">必須</span></td><td>作品・編み図の公開内容とmetadataを検索エンジンが読めるHTMLで提供。保存後に新しく開いた閲覧者には最新の公開内容を返す。</td></tr>
-            <tr><th>公開状態の反映</th><td><span class="label">必須</span></td><td>下書き・非公開・購入者向け情報を公開HTMLや共有cacheへ混ぜない。非公開化時は適切に反映。</td></tr>
-            <tr><th>認証・認可</th><td><span class="label">必須</span></td><td>サーバー側で所有者・管理者・取得権を確認。現行はhost-only Cookieとsame-originの変更要求を前提にする。PDFは非公開R2から認可後に配信し、Range対応を維持。分離時はCookie、CSRF/CORSを再設計。</td></tr>
-            <tr><th>データ整合性</th><td><span class="label">必須</span></td><td>無料取得も有料購入も有効な取得権でPDFアクセスを制御。有料では注文・取得権・売上をStripe Webhookで確定し、再送時の二重付与を防ぐ。分離してもこの責務を一つの処理境界に保つ。</td></tr>
-            <tr><th>パフォーマンス</th><td><span class="label open">未決定</span></td><td>PV・応答時間の目標と実測値は未確認。公開HTMLや画像cacheは鮮度・非公開化と一緒に検討する。</td></tr>
-            <tr><th>インフラ費</th><td><span class="label hope">希望</span></td><td>公開初期の本番は月3,000円程度が理想で固定上限ではない。既存試算の約3,638円も許容。安全性や基本機能を費用のために省かない。</td></tr>
-            <tr><th>個人開発・運用負荷</th><td><span class="label hope">希望</span></td><td>デプロイ、監視、障害切り分け、移行を一人で扱える範囲にする。サービス分割による常時運用の増分を評価する。</td></tr>
-            <tr><th>許容できる妥協</th><td><span class="label hope">希望の範囲</span></td><td>検索結果への反映遅延、開きっぱなしの画面の自動更新なし、月3,000円超の初期費用は許容。権限確認と公開状態の反映は妥協しない。</td></tr>
-          </tbody></table></div>
-          <p class="section-intro" style="margin-top:16px"><span class="label">現行の実装</span> PDF配信はinline表示とdownloadで認可処理を共有し、Rangeに応答する。アップロード途中の部分失敗はR2削除タスクで再試行する。こうした安全性・回復性は候補を比較する際の移行対象に含める。</p>
-          <p class="source-note">出典：既存レビュー資料の希望・制約、アプリの <span class="code-ref">docs/product/requirements.md</span>、<span class="code-ref">docs/spec/tech.md</span>。数値目標がない項目は仮に設定していない。</p>
-        </section>
+        <div class="part-head" id="part-options"><span class="part-name">第4部：アーキテクチャの検討</span><p>今後どう実現するのか</p></div>
 
         <section id="candidates" aria-labelledby="candidates-title">
-          <div class="section-head"><div><span class="num">06 / OPTIONS</span><h2 id="candidates-title">候補：境界をどこに置くか</h2></div><p>閲覧判定をどこに置くか、画面とAPIを別々にリリースできるかで比べる。</p></div>
+          <div class="section-head"><div><span class="num">11 / OPTIONS</span><h2 id="candidates-title">構成候補：責務の境界をどこに置くか</h2></div><p>閲覧判定をどこに置くか、画面とAPIを別々にリリースできるかで比べる。</p></div>
           <div class="candidate card"><h3>A. 同じWorker内で閲覧判定を共通化する</h3><div class="flow" role="img" aria-label="ブラウザから単一Next.js Workerへ。ページとAPI routeから共通のユースケースと認可処理へ。そこからPrisma、Neon、R2、Stripeへ接続"><div class="node">閲覧者・検索エンジン</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong"><strong>単一Next.js Worker</strong><small>ページ + API route</small></div><div class="arrow" aria-hidden="true">↓</div><div class="node warm"><strong>共通の業務処理・認可</strong><small>ページとAPIが同じ関数で閲覧可否を判定</small></div><div class="arrow" aria-hidden="true">↓</div><div class="node">Neon（Prisma経由） / R2 / Stripe</div></div><div class="reason"><div><strong>利点・適する条件</strong><ul><li>既存の配信・認証・PDF処理を活かし、移行範囲と運用点を抑えられる。</li><li>初回公開を優先し、独立リリースの価値がまだ小さい場合に適する。</li></ul></div><div><strong>不利な点・課題</strong><ul><li>画面とAPIは同時リリース。共通処理への移行と既存挙動の照合が必要。</li><li>公開詳細のmetadata、cache、非公開化の検証は構成に関係なく必要。</li></ul></div></div></div>
           <div class="candidate card"><h3>B. Next.jsを残し、APIを別のWorkerに移す</h3><div class="flow" role="img" aria-label="ブラウザからNext.jsフロントWorkerへ。フロントが別API Workerへ接続し、API WorkerがNeon、R2、Stripeへ接続"><div class="node">閲覧者・検索エンジン</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong"><strong>Next.jsフロント</strong><small>公開HTML・画面・表示用データ取得</small></div><div class="arrow" aria-hidden="true">↓ API契約</div><div class="node warm"><strong>独立バックエンド</strong><small>API側で閲覧可否を判定し、DBを操作</small></div><div class="arrow" aria-hidden="true">↓</div><div class="node">Neon / R2 / Stripe / Email</div></div><div class="reason"><div><strong>利点・適する条件</strong><ul><li>業務規則とデータ操作の入口を集め、画面とAPIを独立してリリースできる。</li><li>API利用先や開発体制が増える見込みがある場合に適する。</li></ul></div><div><strong>不利な点・課題</strong><ul><li>Next.jsのサーバー描画がAPI経由になる。遅延と失敗時の扱いを検証。</li><li>Cookie・origin・CSRF/CORS、API互換期間、2サービスの監視・デプロイが増える。</li><li>PDF、画像、決済Webhook、Cronの所有先と移行順序を決める。</li></ul></div></div></div>
           <div class="candidate card"><h3>C. 画面とAPIを分離し、両方の技術を選び直す</h3><div class="flow" role="img" aria-label="ブラウザから新しいフロント配信層へ。フロントから独立APIへ。APIからNeon、R2、Stripeへ接続"><div class="node">閲覧者・検索エンジン</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong"><strong>新しいフロント配信層</strong><small>SSR・事前生成・静的配信の組合せを選定</small></div><div class="arrow" aria-hidden="true">↓ API契約</div><div class="node warm"><strong>新しいバックエンド</strong><small>新しいAPI側で閲覧可否を判定し、DBを操作</small></div><div class="arrow" aria-hidden="true">↓</div><div class="node">Neon / R2 / Stripe / Email</div></div><div class="reason"><div><strong>利点・適する条件</strong><ul><li>公開HTMLの生成とAPIの責務を要件から再設計できる。</li><li>既存の配信基盤が要件に合わないことが検証で判明した場合に適する。</li></ul></div><div><strong>不利な点・課題</strong><ul><li>認証、SEO、フォーム、PDF、運営画面を含む広い移行と回帰確認が必要。</li><li>技術名だけでは成立しない。公開HTMLの鮮度と認可付き表示方法を先に実証する。</li></ul></div></div></div>
@@ -968,7 +1059,7 @@
         </section>
 
         <section id="comparison" aria-labelledby="comparison-title">
-          <div class="section-head"><div><span class="num">07 / TRADE-OFFS</span><h2 id="comparison-title">比較：分離の利益と追加の運用を量る</h2></div><p>相対評価は設計仮説。実測や移行見積もりで更新する。</p></div>
+          <div class="section-head"><div><span class="num">12 / TRADE-OFFS</span><h2 id="comparison-title">比較・トレードオフ</h2></div><p>相対評価は設計仮説。実測や移行見積もりで更新する。</p></div>
           <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>判断軸</th><th>A 内部整理</th><th>B バック分離</th><th>C 全面再選定</th></tr></thead><tbody>
             <tr><th>選ぶ条件</th><td>閲覧判定の重複を解消でき、画面とAPIを同時に公開できる</td><td>独立リリースが必要で、APIの互換性を維持できる</td><td>現行基盤では公開ページの表示や更新の要件を満たせないと実測で分かる</td></tr>
             <tr><th>構造の明確さ</th><td>共通の読取・認可処理をページとAPIが呼べば境界を示せる</td><td>APIを業務規則の入口にできるが、認証と表示用データの境界設計が必要</td><td>責務を要件から引き直せるが、新旧の二重運用期間が生じる</td></tr>
@@ -985,9 +1076,9 @@
         </section>
 
         <section id="review" aria-labelledby="review-title">
-          <div class="section-head"><div><span class="num">08 / QUESTIONS</span><h2 id="review-title">レビューで判断してほしいこと</h2></div><p>候補の優劣より、選択を変える条件と検証順を確認したい。</p></div>
+          <div class="section-head"><div><span class="num">13 / QUESTIONS</span><h2 id="review-title">レビュー・相談事項</h2></div><p>候補の優劣より、選択を変える条件と検証順を確認したい。</p></div>
           <div class="questions">
-            <div class="question"><span class="qnum">01</span><h3>初回公開はA案で進められるか？</h3><p>まず作品詳細で、匿名・作者・管理者・ブロック関係にある会員の閲覧結果を画面とAPIで照合する。公開前に編み図詳細まで共通化する必要があるか。</p></div>
+            <div class="question"><span class="qnum">01</span><h3>初回公開までに何を変更すべきか？</h3><p>作品詳細で匿名・作者・管理者・ブロック関係にある会員の閲覧結果を画面とAPIで照合する。そのうえで内部の共通化とAPI分離の必要性を判断したい。</p></div>
             <div class="question"><span class="qnum">02</span><h3>公開HTMLの生成と更新をどう設計するか？</h3><p>SEO、保存後の再訪時の鮮度、非公開化、個人別表示を両立するcache境界はどこか。</p></div>
             <div class="question"><span class="qnum">03</span><h3>分離するなら認証・PDF・決済をどこに置くか？</h3><p>同一origin／別origin、Cookie・CSRF/CORS、Range配信、Webhookと取得権の整合性をどう扱うか。</p></div>
             <div class="question"><span class="qnum">04</span><h3>独立リリースの価値は追加負荷に見合うか？</h3><p>API互換期間、移行順序、監視・障害対応を一人で継続できるか。</p></div>
@@ -1019,8 +1110,9 @@
           </details>
           <div class="example" style="margin-top:14px"><p><strong>確認待ち：</strong>初回公開で無料編み図を提供するか、productionの配信・監視構成、独立リリースの優先度、性能目標と実測値、現在の月額費用。これらは資料上で仮定しない。</p></div>
         </section>
+
       </main>
-      <footer><span>AmiLoop / アーキテクチャレビュー資料</span><span>ソース調査：04379d2 ・ 技術選定前</span></footer>
+      <footer><span>AmiLoop / プロダクトとアーキテクチャ</span><span>参照したアプリのソース：04379d2</span></footer>
     </div>
   </body>
 </html>
