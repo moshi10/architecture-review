@@ -858,6 +858,40 @@
       @media (max-width: 760px) { .candidate .fork { grid-template-columns: 1fr; } }
       @media (max-width: 520px) { .matrix, .matrix tbody, .matrix tr, .matrix th, .matrix td { display: table-cell; width: auto !important; } .matrix { display: table; } .matrix tbody { display: table-row-group; } .matrix tr { display: table-row; } .matrix th, .matrix td { padding: 10px; } }
       @media print { .matrix-wrap { overflow: visible; } .matrix { min-width: 0; } details { break-inside: avoid; } }
+      .product-diagram { margin-top: 24px; }
+      .journey { position: relative; padding-bottom: 50px; }
+      .journey-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; list-style: none; margin: 22px 0 0; padding: 0; }
+      .journey-steps li { position: relative; padding: 16px 8px; text-align: center; border: 1px solid #c9d8ce; border-radius: 12px; background: var(--pale); color: var(--green); font-size: 14px; font-weight: 700; }
+      .journey-steps li:last-child { background: var(--blush); border-color: #ead5c7; color: #8a432d; }
+      .journey-steps li + li::before { content: '→'; position: absolute; left: -23px; top: 50%; transform: translateY(-50%); color: var(--green); font-size: 20px; }
+      .journey-steps small { display: block; margin-bottom: 6px; font-size: 10px; letter-spacing: .12em; font-weight: 500; }
+      .journey-return { position: absolute; bottom: 8px; left: 9%; right: 9%; height: 42px; border: solid var(--clay); border-width: 0 2px 2px; border-radius: 0 0 16px 16px; text-align: center; }
+      .journey-return::before { content: ''; position: absolute; top: 0; left: -5px; width: 8px; height: 8px; border: solid var(--clay); border-width: 2px 0 0 2px; transform: rotate(45deg); }
+      .journey-return span { position: relative; top: 26px; padding: 0 12px; background: var(--white); color: var(--clay); font-size: 12px; }
+      .pattern-map { padding-top: 6px; }
+      .pattern-origin { max-width: 280px; margin: auto; }
+      .pattern-links { display: block; width: 100%; height: 68px; overflow: visible; color: var(--green); }
+      .pattern-projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+      .pattern-projects .node { padding: 18px 10px; }
+      .project-swatch { display: block; width: 52px; height: 52px; margin: 0 auto 10px; color: var(--green); }
+      .project-swatch.clay { color: var(--clay); }
+      .project-swatch.sage { color: #708577; }
+      .pattern-map-note { margin: 18px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
+      @media (max-width: 640px) {
+        .product-diagram { padding: 20px 16px; }
+        .journey { padding: 0 0 0 26px; }
+        .journey-steps { grid-template-columns: 1fr; gap: 24px; margin-top: 18px; }
+        .journey-steps li { padding: 10px; }
+        .journey-steps small { display: inline; margin-right: 10px; }
+        .journey-steps li + li::before { content: '↓'; left: 50%; top: -25px; transform: translateX(-50%); }
+        .journey-return { left: 0; right: auto; top: 25px; bottom: 25px; width: 18px; height: auto; border-width: 2px 0 2px 2px; border-radius: 12px 0 0 12px; }
+        .journey-return::before { left: auto; right: 0; top: -5px; transform: rotate(135deg); }
+        .journey-return span { position: absolute; top: 50%; left: -8px; transform: translateY(-50%); writing-mode: vertical-rl; padding: 10px 0; font-size: 11px; white-space: nowrap; }
+        .pattern-projects { gap: 8px; }
+        .pattern-projects .node { padding: 12px 4px; }
+        .pattern-projects small { font-size: 10px; }
+        .project-swatch { width: 40px; height: 40px; }
+      }
     </style>
   </head>
   <body>
@@ -894,60 +928,83 @@
         <div class="part-head" id="part-product"><span class="part-name">第1部：プロダクト概要</span><p>何を作るのか</p></div>
 
         <section id="purpose" aria-labelledby="purpose-title">
-          <div class="section-head"><div><span class="num">01 / PURPOSE</span><h2 id="purpose-title">サービスの背景・目的：作品と作り方を後から探せるようにする</h2></div><p>プロダクト文書にある想定と目的。</p></div>
-          <p class="section-intro">SNSで見つけた編み物作品や制作情報は、時間がたつと探し直しにくくなります。AmiLoopは作品を一件ずつ蓄積し、使った糸や編み図の出典まで辿れる形にします。以下はサービスが応えたい要求であり、利用者調査で実証済みの課題という意味ではありません。</p>
-          <div class="intro-grid">
-            <div class="card"><h3>編んだ人</h3><p>写真、説明、使用した糸や針、制作状態を作品ごとに残し、後から見返したい。</p></div>
-            <div class="card"><h3>作品を見た人</h3><p>気になった作品の制作情報や編み図の出典を知り、次に編むものを探したい。</p></div>
-            <div class="card"><h3>編み図の作者</h3><p>本人が作った編み図を届け、利用者が編んだ作品を制作例として見てもらいたい。</p></div>
-          </div>
-          <p class="source-note">根拠：<span class="code-ref">docs/product/concept.md</span>、<span class="code-ref">docs/product/requirements.md</span>。</p>
+          <div class="section-head"><div><span class="num">ABOUT AMILOOP</span><h2 id="purpose-title">AmiLoop（アミループ）とは</h2></div></div>
+          <p><strong>「編みたい」が循環する、編み物好きのためのコミュニティ＆編み図マーケット。</strong></p>
+          <p>AmiLoopは、編み物の作品の記録・共有と、編み図の配布・販売をつなぐ、日本語圏の編み物ユーザー向けサービスです。</p>
         </section>
 
         <section id="experience" aria-labelledby="experience-title">
-          <div class="section-head"><div><span class="num">02 / EXPERIENCE</span><h2 id="experience-title">ユーザー体験：作品から次の作品へつながる</h2></div><p>AmiLoopが目指す中心的な体験。</p></div>
-          <figure><figcaption>作品と編み図の循環</figcaption><p class="fig-note">有料販売を含む、サービス全体の目標像です。初回公開の提供範囲は後の章で示します。</p>
-            <div class="infra-flow" role="img" aria-label="誰かの公開作品を見つけ、制作情報や編み図を確認し、編み図を入手して編み、自分の作品を公開する。その作品が次の人の発見につながる。">
-              <div class="node"><strong>作品を見つける</strong><small>共有URL・一覧・検索</small></div>
-              <div class="arrow" aria-hidden="true">→</div>
-              <div class="node strong"><strong>作り方を辿る</strong><small>制作情報・編み図の出典</small></div>
-              <div class="arrow" aria-hidden="true">→</div>
-              <div class="node warm"><strong>編み、自分の作品を残す</strong><small>次の人の制作例になる</small></div>
+          <div class="section-head"><div><span class="num">CONCEPT</span><h2 id="experience-title">1. プロダクトコンセプト</h2></div></div>
+          <p>誰かの「編んだ」が、次の誰かの「編みたい」につながる世界を目指しています。</p>
+          <p>作品を見つけ、作り方を知り、実際に編み、自分の作品として残す。その作品が、また別の誰かの制作のきっかけになる。</p>
+          <p>この循環がAmiLoopの中心となるユーザー体験です。</p>
+          <figure class="product-diagram">
+            <figcaption>誰かの「編んだ」が、次の「編みたい」へ</figcaption>
+            <p class="fig-note">編み図の入手・販売を含む、サービス全体で目指す体験です。</p>
+            <div class="journey">
+              <ol class="journey-steps">
+                <li><small>01 / DISCOVER</small>作品を見る</li>
+                <li><small>02 / FIND</small>編み図を見つける</li>
+                <li><small>03 / GET</small>購入・入手する</li>
+                <li><small>04 / KNIT</small>編む</li>
+                <li><small>05 / SHARE</small>作品として残す</li>
+              </ol>
+              <div class="journey-return"><span>次の誰かの制作のきっかけに</span></div>
             </div>
           </figure>
-          <div class="example" style="margin-top:16px"><p><strong>具体例：</strong>公開作品を見た人が、作品に記録された糸や編み図の出典を確認する。編み図を入手して編んだら、その作品を自分の記録として公開する。新しい作品が、別の人にとっての制作例になる。</p></div>
-          <p class="source-note">作品には編み図を紐付けなくてもかまいません。外部の編み図は正規ページや書籍の情報を出典として扱います。</p>
         </section>
 
         <section id="content" aria-labelledby="content-title">
-          <div class="section-head"><div><span class="num">03 / DOMAIN</span><h2 id="content-title">ドメインモデル：作品と編み図を分けて扱う</h2></div><p>二つの情報を分け、関連を辿れるようにする。</p></div>
-          <div class="diagram-pair">
-            <div class="card"><span class="icon" aria-hidden="true">作</span><h3>作品</h3><p>利用者が編んでいる、または編んだものを一件単位で記録します。写真、説明、糸・針、制作状態などを持ち、公開・非公開を選べます。編み図の登録は任意です。</p></div>
-            <div class="card"><span class="icon" aria-hidden="true">図</span><h3>編み図</h3><p>作者本人が登録する作り方です。説明・画像とPDFを持ち、無料配布または有料販売します。編み図のページから、その編み図を使った公開作品を制作例として辿れます。</p></div>
-          </div>
-          <h3 class="subhead">中心となる情報の関係</h3>
-          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>情報</th><th>役割</th><th>つながり</th></tr></thead><tbody>
-            <tr><th>利用者</th><td>作品を残す人、編み図の作者、入手者を兼ねる。</td><td>一人が複数の作品・編み図を持てる。</td></tr>
-            <tr><th>作品（Project）</th><td>制作物の写真・説明・素材を記録する。</td><td>編み図への参照は任意で一件。編み図なしでも成立する。</td></tr>
-            <tr><th>編み図（Pattern）</th><td>作者本人が提供するPDF付きの作り方。</td><td>複数の作品から参照され、制作例を蓄積できる。</td></tr>
-            <tr><th>取得権（PatternPurchase）</th><td>無料入手・有料購入後の利用権を表す。</td><td>利用者と編み図を結び、ライブラリとPDF閲覧に使う。</td></tr>
-          </tbody></table></div>
-          <h3 class="subhead">作品に記録できる編み図の出典</h3>
-          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>出典</th><th>扱い</th><th>理由</th></tr></thead><tbody>
-            <tr><th>AmiLoop内の編み図</th><td>作品から編み図へリンクする。編み図からは関連する公開作品を制作例として表示する。</td><td>作品と作り方を行き来できる。</td></tr>
-            <tr><th>外部のWebページ・書籍</th><td>正規ページのURL、または書名・著者・掲載ページなどの出典情報を記録する。</td><td>第三者の編み図そのものを転載せず、元の出典を案内する。</td></tr>
-            <tr><th>編み図なし</th><td>作品だけを登録できる。</td><td>オリジナル作品や出典のない制作も記録できる。</td></tr>
-          </tbody></table></div>
+          <div class="section-head"><div><span class="num">FEATURES</span><h2 id="content-title">2. 主要機能</h2></div></div>
+          <p>AmiLoopは「作品」と「編み図」の2つを中心に構成されます。</p>
+          <div class="diagram-pair"><div class="card"><h3>🧶 作品（Project）</h3><p>編み物の制作情報を作品単位で蓄積・共有できる、デジタル制作ノートです。</p>
+          <ul><li>作品の写真・説明</li><li>使用した毛糸・針・サイズ</li><li>使用した編み図・書籍・外部サイト</li><li>制作開始日・完成日・制作状態</li><li>公開・非公開設定</li></ul>
+          <p>完成した作品だけでなく、制作中・休止中・ほどいた作品も記録できます。</p>
+          </div><div class="card"><h3>📖 編み図（Pattern）</h3><p>編み図作家が自身の編み図を無料配布・有料販売できるマーケットです。</p>
+          <ul><li>PDF編み図の配布・販売</li><li>難易度・技法・ゲージ・材料情報</li><li>入手済み編み図のライブラリ管理</li><li>編み図の更新通知</li><li>売上・注文管理</li><li>編み図を使用した作品の掲載</li></ul>
+          </div></div>
+        </section>
+
+        <section id="target-users" aria-labelledby="target-users-title">
+          <div class="section-head"><div><span class="num">TARGET USERS</span><h2 id="target-users-title">3. ターゲットユーザー</h2></div></div>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>ユーザー</th><th>解決したい課題</th></tr></thead><tbody><tr><th>編み物初心者</th><td>次に編みたいものを見つけたい</td></tr><tr><th>編み物愛好家</th><td>過去の作品や制作情報を整理したい</td></tr><tr><th>作品を探す人</th><td>気になる作品の作り方や使用素材を知りたい</td></tr><tr><th>編み図購入者</th><td>入手した編み図をまとめて管理したい</td></tr><tr><th>編み図作家</th><td>自分の編み図を届け、収益化したい</td></tr></tbody></table></div>
+          <p>一人のユーザーが、作品の投稿者・編み図の購入者・作家など、複数の役割を兼ねることを想定しています。</p>
+        </section>
+
+        <section id="product-value" aria-labelledby="product-value-title">
+          <div class="section-head"><div><span class="num">VALUE</span><h2 id="product-value-title">4. AmiLoopが提供する価値</h2></div></div>
+          <p>AmiLoopが重視するのは、<strong>作品と編み図の双方向のつながり</strong>です。</p>
+          <p>作品からは、使用した編み図や毛糸、針などの制作情報を確認できます。一方、編み図からは、その編み図を使って実際に制作された作品を確認できます。</p>
+          <p>例えば、気になるセーターを見つけたとき、編み図の入手先を調べたり、他の人の仕上がりや素材の違いを参考にしたりできます。</p>
+          <p>また、制作情報を作品単位で蓄積することで、時間が経っても検索・参照できる場所を提供します。</p>
+          <figure class="product-diagram">
+            <figcaption>ひとつの編み図から、さまざまな作品へ</figcaption>
+            <p class="fig-note">作品から作り方を辿り、編み図からみんなの制作例を見つけられます。</p>
+            <div class="pattern-map" role="img" aria-label="ひとつの編み図と作品A・B・Cが双方向につながります。同じ編み図でも、毛糸や色、サイズの違いを制作例から確認できます。">
+              <div class="node strong pattern-origin"><strong>編み図（Pattern）</strong><small>作り方・材料・ゲージ</small></div>
+              <svg class="pattern-links" viewBox="0 0 900 68" preserveAspectRatio="none" aria-hidden="true">
+                <defs><marker id="pattern-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 2 2 L 5 5 L 2 8" fill="none" stroke="currentColor" stroke-width="1.5" /></marker></defs>
+                <path d="M450 8 V30 M150 60 V42 Q150 30 162 30 H738 Q750 30 750 42 V60 M450 30 V60" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <path d="M450 25 V8 M150 45 V60 M450 45 V60 M750 45 V60" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#pattern-arrow)" />
+              </svg>
+              <div class="pattern-projects">
+                <div class="node"><svg class="project-swatch" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 12 L12 18 4 36 15 42 20 32 V55 H44 V32 L49 42 60 36 52 18 41 12 Q32 23 23 12Z" fill="var(--paper)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M26 27 V49 M32 27 V49 M38 27 V49" stroke="currentColor" opacity=".5"/></svg><strong>作品 A</strong><small>生成りの毛糸で</small></div>
+                <div class="node"><svg class="project-swatch clay" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 12 L12 18 4 36 15 42 20 32 V55 H44 V32 L49 42 60 36 52 18 41 12 Q32 23 23 12Z" fill="var(--blush)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M26 27 V49 M32 27 V49 M38 27 V49" stroke="currentColor" opacity=".5"/></svg><strong>作品 B</strong><small>好きな色に変えて</small></div>
+                <div class="node"><svg class="project-swatch sage" viewBox="0 0 64 64" aria-hidden="true"><path d="M23 12 L12 18 4 36 15 42 20 32 V55 H44 V32 L49 42 60 36 52 18 41 12 Q32 23 23 12Z" fill="var(--pale)" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M26 27 V49 M32 27 V49 M38 27 V49" stroke="currentColor" opacity=".5"/></svg><strong>作品 C</strong><small>自分のサイズで</small></div>
+              </div>
+            </div>
+            <p class="pattern-map-note">同じ編み図でも、素材・色・サイズによって異なる仕上がりに。</p>
+          </figure>
         </section>
 
         <section id="roadmap" aria-labelledby="roadmap-title">
-          <div class="section-head"><div><span class="num">04 / SCOPE</span><h2 id="roadmap-title">公開計画・スコープ：作品の共有から始める</h2></div><p>実装済みの機能と、利用者に提供する順序は異なります。</p></div>
-          <div class="intro-grid">
-            <div class="card"><span class="label">初回公開</span><h3 style="margin-top:12px">作品の記録と発見</h3><p>投稿者が作品を公開し、共有URLを受け取った人がログインせずに写真、制作情報、編み図の出典を確認できる状態を目指します。初期作品を用意し、既存の検索や保存を活用します。</p></div>
-            <div class="card"><span class="label hope">次の段階</span><h3 style="margin-top:12px">少数の有料販売を検証</h3><p>協力作家の編み図で、購入からライブラリでのPDF利用までを確認します。決済・取得権・売上の整合性に加え、返金や問い合わせの運用も確かめます。</p></div>
-            <div class="card"><span class="label open">将来候補</span><h3 style="margin-top:12px">利用状況に応じて拡張</h3><p>検索・推薦の改善、コメント、フォロー、作品単位の詳しい進捗記録などは、利用時の困りごとが見えてから検討します。</p></div>
-          </div>
-          <div class="example" style="margin-top:18px"><p><strong>初回公開の対象外：</strong>AmiLoop内での有料編み図の販売登録・購入・決済。外部の正規販売ページは作品の出典として案内できます。無料編み図を初回から提供する範囲は未決定です。</p></div>
+          <div class="section-head"><div><span class="num">DIRECTION</span><h2 id="roadmap-title">5. プロダクトの方向性</h2></div></div>
+          <p>作品と編み図の循環を最終的な目標とし、段階的にサービスを公開します。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>フェーズ</th><th>提供する体験</th></tr></thead><tbody><tr><th>初回公開</th><td>作品の記録・発見・共有</td></tr><tr><th>次の段階</th><td>編み図の入手・販売体験の検証</td></tr><tr><th>将来</th><td>利用状況に応じた機能の拡張</td></tr></tbody></table></div>
+          <p>初回公開における無料編み図の提供範囲は、現時点では未決定です。</p>
+          <h3 class="subhead">MVPの対象外</h3>
+          <ul><li>日常的なつぶやき投稿</li><li>独立したタイムライン</li><li>コメント・フォロー機能</li><li>高精度な毛糸データベース</li></ul>
+          <p>多機能なSNSを目指すのではなく、作品と編み図を中心とした体験に集中し、利用者の反応を踏まえながらサービスを育てていきます。</p>
         </section>
 
         <div class="part-head" id="part-requirements"><span class="part-name">第2部：システム要件</span><p>何を満たす必要があるのか</p></div>
