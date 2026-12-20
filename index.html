@@ -260,6 +260,9 @@
         margin: 0;
         font-size: 14px;
       }
+      .example p + p {
+        margin-top: 12px;
+      }
       .example strong {
         color: var(--green);
       }
@@ -1007,9 +1010,39 @@
           <p>多機能なSNSを目指すのではなく、作品と編み図を中心とした体験に集中し、利用者の反応を踏まえながらサービスを育てていきます。</p>
         </section>
 
-<div class="part-head" id="part-requirements"><span class="part-name">第2部：システム要件</span><p>何を満たす必要があるのか</p></div>
+<div class="part-head" id="part-requirements"><span class="part-name">第2部：システム要件</span><p>サービスの実現に必要な機能と仕組み</p></div>
 
-<section id="people" aria-labelledby="people-title"><div class="section-head"><div><span class="num">2.1 / FUNCTIONAL</span><h2 id="people-title">機能要件と公開範囲</h2></div></div><div class="example"><p><strong>初回公開の判断基準：</strong>投稿者が作品を公開してURLを共有し、受け手が未ログインで制作情報と正規の出典を確認できること。AmiLoop内の編み図や決済は必須ではない。</p></div><div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>機能領域</th><th>必要な能力</th><th>公開方針</th></tr></thead><tbody><tr><th>アカウント</th><td>登録・ログイン、プロフィール、退会・復元</td><td>初回の基盤</td></tr><tr><th>作品</th><td>写真・制作情報・制作状態・出典の記録、編集、公開・非公開</td><td>初回の中心</td></tr><tr><th>発見・共有</th><td>匿名閲覧、検索、保存、公開URLの共有</td><td>初回の中心・周辺機能</td></tr><tr><th>編み図</th><td>作者による登録、PDF配布、取得権、ライブラリ、制作例への導線</td><td>無料提供の初回範囲は未決定</td></tr><tr><th>販売</th><td>販売資格、購入、注文、売上、返金</td><td>初回は有料販売停止</td></tr><tr><th>安全な利用</th><td>通報、ブロック、運営による非表示、権利侵害対応</td><td>公開前に必要範囲を確定</td></tr></tbody></table></div><h3 class="subhead">利用者と権限</h3><div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>立場</th><th>操作・境界</th></tr></thead><tbody><tr><th>匿名閲覧者</th><td>公開作品・公開編み図の閲覧と検索。非公開情報や取得者向けPDFは不可。</td></tr><tr><th>会員</th><td>本人の作品の作成・編集、保存、編み図の取得。投稿にはユーザー名が必要。</td></tr><tr><th>作者・販売者</th><td>本人の編み図を登録・配布。販売には追加資格が必要。</td></tr><tr><th>運営</th><td>通報対応、非表示・復旧、販売者確認。管理権限と機微な操作の再認証。</td></tr></tbody></table></div><p class="source-note">一人の会員が複数の役割を兼ねる。実装済みであることと初回公開することは区別する。</p></section>
+<section id="people" aria-labelledby="people-title">
+  <div class="section-head"><div><span class="num">2.1 / FUNCTIONAL</span><h2 id="people-title">機能要件と公開範囲</h2></div></div>
+  <div class="example">
+    <p><strong>初回公開の判断基準</strong></p>
+    <p>ユーザーが作品を公開してURLを共有でき、共有された作品の制作情報や編み図の出典を、ログインしていないユーザーでも確認できることを初回公開の判断基準とします。</p>
+    <p>AmiLoop内での編み図の配布・販売は、初回公開の必須条件としません。</p>
+  </div>
+  <div class="matrix-wrap"><table class="tradeoff matrix">
+    <thead><tr><th scope="col">機能領域</th><th scope="col">主な機能</th><th scope="col">初回公開の方針</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">アカウント</th><td>会員登録・ログイン、プロフィール管理、退会・アカウントの復元</td><td>基盤機能として提供</td></tr>
+      <tr><th scope="row">作品</th><td>写真・制作情報・制作状態・編み図の出典の記録、編集、公開・非公開設定</td><td>中心機能として提供</td></tr>
+      <tr><th scope="row">発見・共有</th><td>ログイン不要の閲覧、検索、気になる作品の保存、URLの共有</td><td>中心機能および関連機能として提供</td></tr>
+      <tr><th scope="row">編み図</th><td>作者による編み図の登録、PDF配布、取得権限の管理、ライブラリ管理、制作例の閲覧</td><td>無料編み図の提供範囲は未決定</td></tr>
+      <tr><th scope="row">販売</th><td>販売資格の管理、購入、注文・売上管理、返金</td><td>有料販売は提供しない</td></tr>
+      <tr><th scope="row">安全性・運営管理</th><td>通報、ブロック、運営による非表示措置、権利侵害への対応</td><td>公開前に必要な機能の範囲を決定</td></tr>
+    </tbody>
+  </table></div>
+  <h3 class="subhead">利用者と権限</h3>
+  <div class="matrix-wrap"><table class="tradeoff matrix">
+    <thead><tr><th scope="col">利用者</th><th scope="col">利用できる機能・権限</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">未ログインユーザー</th><td>公開されている作品・編み図の閲覧と検索。非公開情報や取得者限定のPDFは閲覧できない。</td></tr>
+      <tr><th scope="row">会員</th><td>自分の作品の作成・編集・公開、気になる作品の保存、編み図の取得。作品の投稿にはユーザー名の設定が必要。</td></tr>
+      <tr><th scope="row">編み図作者・販売者</th><td>自作の編み図の登録・配布。有料販売には別途販売資格が必要。</td></tr>
+      <tr><th scope="row">運営</th><td>通報への対応、コンテンツの非表示・復旧、販売者の確認。管理者権限を必要とし、重要な操作の際には再認証を行う。</td></tr>
+    </tbody>
+  </table></div>
+  <p>一人の会員が、作品の投稿者・編み図の購入者・編み図作者など、複数の役割を兼ねることを想定しています。</p>
+  <p class="source-note">なお、機能の実装状況と、初回公開時に提供する機能の範囲は区別して整理します。</p>
+</section>
 
 <section id="domain" aria-labelledby="domain-title"><div class="section-head"><div><span class="num">2.2 / DOMAIN</span><h2 id="domain-title">主要なドメインモデル</h2></div></div><p>作品・編み図・ユーザーを中心に、関心の記録、利用権、金銭取引を別の概念として扱う。</p><div class="diagram-pair" style="margin-top:18px"><figure><figcaption>作品と出典</figcaption><p class="fig-note">出典は任意。内部・外部を合わせて新規登録は最大1件。</p><div class="flow"><div class="node">ユーザー（投稿者）</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong">作品 Project</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><div class="fork"><div>内部の編み図<br>0〜1件</div><div>外部サイト・書籍<br>0〜1件</div></div></div></div></figure><figure><figcaption>編み図と利用権</figcaption><p class="fig-note">無料取得は注文を伴わない。注文と取得権は別概念。</p><div class="flow"><div class="node">ユーザー（作者）</div><div class="arrow" aria-hidden="true">↓</div><div class="node strong">編み図 Pattern</div><div class="arrow" aria-hidden="true">↓</div><div class="node"><div class="fork"><div>取得権<br>PatternPurchase</div><div>注文<br>PatternOrder</div></div></div><div class="arrow" aria-hidden="true">↓</div><div class="node">有料注文に対応する売上 SellerEarning</div></div></figure></div><div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>概念</th><th>意味</th></tr></thead><tbody><tr><th>保存</th><td>後から探すためのブックマーク。解除しても取得権は失わない。</td></tr><tr><th>取得権</th><td>無料・有料を問わずPDFを利用できる権利。</td></tr><tr><th>注文・売上</th><td>支払状態と作家への帰属額を別々に管理。</td></tr><tr><th>ファイル・版</th><td>画像・PDFの所有権、編み図の変更履歴、削除対象を管理。</td></tr></tbody></table></div><p class="source-note">概念図は現行モデル名を併記した簡略図であり、物理ER図ではない。</p></section>
 
