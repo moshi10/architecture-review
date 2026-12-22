@@ -37,10 +37,17 @@
         color: inherit;
       }
       .page {
-        max-width: 1080px;
+        max-width: 1320px;
         margin: auto;
         padding: 0 32px 88px;
       }
+      .document-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 34px; align-items: start; }
+      .document-body { min-width: 0; }
+      .document-body > .part-head:first-child { margin-top: 0; }
+      .document-sidebar { position: sticky; top: 22px; max-height: calc(100vh - 44px); overflow-y: auto; scrollbar-width: thin; }
+      .toc-toggle { border: 1px solid var(--line); border-radius: 18px; background: var(--white); padding: 16px 14px; }
+      .toc-toggle summary { color: var(--green); font-size: 14px; font-weight: 800; cursor: pointer; }
+      .toc-toggle summary::marker { color: var(--clay); }
       .topline {
         height: 8px;
         background: linear-gradient(
@@ -80,6 +87,8 @@
         gap: 44px;
         padding: 66px 0 58px;
         align-items: center;
+        max-width: 1080px;
+        margin: 0 auto;
       }
       .eyebrow {
         color: var(--clay);
@@ -184,27 +193,34 @@
         text-transform: uppercase;
       }
       .contents {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin: 0 0 68px;
+        margin: 13px 0 0;
         padding: 0;
         list-style: none;
       }
       .contents a {
         display: block;
         text-decoration: none;
-        background: var(--white);
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        padding: 7px 14px;
+        border-radius: 9px;
+        padding: 5px 7px;
         font-size: 12px;
-        font-weight: 700;
+        line-height: 1.4;
       }
       .contents a:hover,
       .contents a:focus-visible {
-        border-color: var(--green);
-        outline: none;
+        background: var(--pale);
+        color: var(--green);
+        outline: 2px solid transparent;
+      }
+      .contents > li + li { margin-top: 13px; }
+      .contents > li > a { background: var(--pale); color: var(--green); font-weight: 800; }
+      .contents ul { margin: 5px 0 0 9px; padding: 0 0 0 9px; border-left: 1px solid var(--line); list-style: none; }
+      .contents ul a { color: var(--muted); }
+      .contents .appendix-link { border-top: 1px solid var(--line); padding-top: 11px; }
+      [id] { scroll-margin-top: 18px; }
+      @media (max-width: 1080px) {
+        .document-layout { grid-template-columns: 1fr; gap: 26px; }
+        .document-sidebar { position: static; max-height: none; overflow: visible; }
+        .toc-toggle nav { max-height: 260px; overflow-y: auto; }
       }
       section {
         margin-top: 68px;
@@ -640,9 +656,6 @@
           max-width: 440px;
           order: -1;
         }
-        .contents {
-          margin-bottom: 32px;
-        }
         .intro-grid {
           grid-template-columns: 1fr;
         }
@@ -761,9 +774,8 @@
         .hero-note {
           box-shadow: none;
         }
-        .contents {
-          display: none;
-        }
+        .document-sidebar { display: none; }
+        .document-layout { display: block; }
         section {
           margin-top: 25px;
         }
@@ -1224,6 +1236,25 @@
         font-size: 13px;
         line-height: 1.65;
       }
+      .feature-item ul {
+        margin: 8px 0 0;
+        padding-left: 1.25em;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .feature-item li + li { margin-top: 5px; }
+      .function-overview { display: grid; gap: 16px; margin-top: 18px; }
+      .function-overview h4 { margin: 0 0 10px; color: var(--green); font-size: 13px; }
+      .function-loop { display: flex; align-items: stretch; gap: 7px; }
+      .function-loop .step { flex: 1; min-width: 0; padding: 13px 10px; border: 1px solid #c9d8ce; border-radius: 12px; background: var(--pale); text-align: center; font-size: 13px; line-height: 1.5; }
+      .function-loop .step.optional { border-color: #ead5c7; background: #fff9f5; }
+      .function-loop .step small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+      .function-loop .connector { align-self: center; color: var(--green); font-size: 20px; }
+      .function-loop-note { margin: 0; color: var(--muted); font-size: 12px; text-align: right; }
+      .function-support { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .function-support div { padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; background: #f8faf8; font-size: 12px; line-height: 1.5; }
+      .function-support strong { display: block; margin-bottom: 3px; font-size: 13px; }
+      .function-support .later { background: #f5f6f5; }
       .feature-item .scope-status {
         display: block;
         margin-top: 10px;
@@ -1327,6 +1358,9 @@
         .permission-map {
           grid-template-columns: 1fr;
         }
+        .function-loop { flex-direction: column; }
+        .function-loop .connector { transform: rotate(90deg); line-height: 0.6; }
+        .function-support { grid-template-columns: 1fr; }
       }
     </style>
   </head>
@@ -1360,16 +1394,45 @@
             <p>技術選定と構成の変更範囲は未決定です。</p>
           </aside>
         </div>
-        <nav aria-label="この資料の目次">
-          <ul class="contents">
-            <li><a href="#part-product">第1部 プロダクト概要</a></li>
-            <li><a href="#part-requirements">第2部 システム要件</a></li>
-            <li><a href="#part-current">第3部 現行アーキテクチャ</a></li>
-            <li><a href="#part-options">第4部 アーキテクチャの検討</a></li>
-            <li><a href="#appendix">補足・出典</a></li>
-          </ul>
-        </nav>
-
+        <div class="document-layout">
+          <aside class="document-sidebar">
+            <details class="toc-toggle" open>
+              <summary>目次</summary>
+              <nav aria-label="この資料の目次">
+                <ul class="contents">
+                  <li><a href="#part-product">第1部 プロダクト概要</a><ul>
+                    <li><a href="#purpose">AmiLoopとは</a></li>
+                    <li><a href="#experience">プロダクトコンセプト</a></li>
+                    <li><a href="#content">主要機能</a></li>
+                    <li><a href="#target-users">ターゲットユーザー</a></li>
+                    <li><a href="#product-value">提供する価値</a></li>
+                    <li><a href="#roadmap">プロダクトの方向性</a></li>
+                  </ul></li>
+                  <li><a href="#part-requirements">第2部 システム要件</a><ul>
+                    <li><a href="#people">機能要件と公開範囲</a></li>
+                    <li><a href="#domain">ドメインモデル</a></li>
+                    <li><a href="#principles">ビジネスルール</a></li>
+                    <li><a href="#nonfunctional">非機能要件・制約</a></li>
+                  </ul></li>
+                  <li><a href="#part-current">第3部 現行アーキテクチャ</a><ul>
+                    <li><a href="#current">システム全体構成</a></li>
+                    <li><a href="#internal">アプリケーション内部</a></li>
+                    <li><a href="#flows">主要な処理フロー</a></li>
+                    <li><a href="#environment">開発・運用環境</a></li>
+                    <li><a href="#issues">現状の課題</a></li>
+                  </ul></li>
+                  <li><a href="#part-options">第4部 アーキテクチャの検討</a><ul>
+                    <li><a href="#motivation">再設計の目的</a></li>
+                    <li><a href="#candidates">構成候補</a></li>
+                    <li><a href="#comparison">比較・トレードオフ</a></li>
+                    <li><a href="#review">相談事項と検証方法</a></li>
+                  </ul></li>
+                  <li class="appendix-link"><a href="#appendix">補足・出典</a></li>
+                </ul>
+              </nav>
+            </details>
+          </aside>
+          <div class="document-body">
         <div class="part-head" id="part-product">
           <span class="part-name">第1部：プロダクト概要</span>
           <p>何を作るのか</p>
@@ -1725,42 +1788,101 @@
             </div>
           </figure>
           <figure class="launch-scope">
+            <figcaption>機能領域の全体図</figcaption>
+            <p class="fig-note">作品を中心にした体験と、それを支える機能の関係。無料配布は提供可能、有料販売は初回公開の対象外。</p>
+            <div class="function-overview" role="img" aria-label="中心体験は、作品を記録・公開し、検索やURL共有で発見され、作品から編み図の出典を辿り、編み図を使った制作例が次の作品につながる循環。無料編み図の配布は初回公開で提供可能だが必須ではない。横断機能は、アカウントとプロフィール、保存・ライブラリ、通知と設定、安全性・運営管理、案内と問い合わせ。有料販売・決済・売上受取は初回公開の対象外。">
+              <div><h4>中心体験</h4><div class="function-loop">
+                <div class="step">作品を記録・公開<small>写真・制作情報・出典</small></div><span class="connector" aria-hidden="true">→</span>
+                <div class="step">発見・共有<small>検索・公開閲覧・URL</small></div><span class="connector" aria-hidden="true">→</span>
+                <div class="step optional">編み図を辿る・取得<small>無料配布は提供可能</small></div><span class="connector" aria-hidden="true">→</span>
+                <div class="step">制作例から次の作品へ<small>作品と編み図の相互参照</small></div>
+              </div><p class="function-loop-note">制作例の公開が次の発見につながる</p></div>
+              <div><h4>体験を支える機能</h4><div class="function-support">
+                <div><strong>アカウント・プロフィール</strong>登録、ログイン、利用者情報、退会・復元</div>
+                <div><strong>保存・ライブラリ</strong>作品・編み図の保存、取得済み編み図の管理</div>
+                <div><strong>通知・設定</strong>アプリ内通知、メール、通知設定</div>
+                <div><strong>安全性・運営管理</strong>通報、ブロック、非表示・復旧、監査</div>
+                <div><strong>案内・問い合わせ</strong>使い方、規約、プライバシー、問い合わせ</div>
+                <div class="later"><strong>有料販売（後段）</strong>販売資格、決済、注文・売上、受取・返金</div>
+              </div></div>
+            </div>
+          </figure>
+          <figure class="launch-scope">
             <figcaption>主な機能と公開方針</figcaption>
-            <p class="fig-note">機能領域ごとに、初回公開での位置づけを示す。</p>
-            <div
-              class="feature-map"
-              role="img"
-              aria-label="アカウント：会員登録・ログイン、プロフィール管理、退会・アカウントの復元。初回公開の基盤機能。作品：写真・制作情報・制作状態・編み図の出典の記録と編集、公開・非公開設定。初回公開の中心機能。発見・共有：ログイン不要の閲覧、検索、気になる作品の保存、URL共有。初回公開の中心機能と関連機能。編み図：作者による登録、PDF配布、取得権限の管理、ライブラリ管理、制作例の閲覧。無料配布は初回公開で提供可能だが必須ではない。販売：販売資格の管理、購入、注文・売上管理、返金。有料販売は初回公開の対象外。安全性・運営管理：通報、ブロック、運営による非表示措置、権利侵害への対応。公開前に必要な範囲を決める。"
-            >
+            <p class="fig-note">機能領域ごとに主な操作を整理する。画面・API単位の全件一覧ではない。</p>
+            <div class="feature-map">
               <div class="feature-item">
                 <h4>アカウント</h4>
-                <p>会員登録・ログイン、プロフィール管理、退会・復元</p>
+                <ul>
+                  <li>メール・パスワードまたはGoogleで登録・ログインする。</li>
+                  <li>ユーザー名、表示名、アイコン、自己紹介などのプロフィールを管理する。作品投稿にはユーザー名が必要。</li>
+                  <li>退会申請で公開コンテンツを非表示にし、30日以内は復元できる。期限後に削除・匿名化する。</li>
+                </ul>
                 <span class="scope-status">初回公開：基盤機能</span>
               </div>
               <div class="feature-item">
                 <h4>作品</h4>
-                <p>写真・制作情報・制作状態・出典の記録と編集、公開設定</p>
+                <ul>
+                  <li>作品名、複数写真、説明、糸・針・サイズ・制作日を記録・編集する。</li>
+                  <li>制作中・完成・休止中・ほどいた状態を管理する。</li>
+                  <li>出典は任意。主な編み図を1件選び、必要に応じて使った編み図・書籍・外部サイトを追加できる形を希望する。</li>
+                  <li>公開・非公開を切り替え、所有者が削除できる。作品の削除は編み図や取得履歴に連鎖させない。</li>
+                </ul>
                 <span class="scope-status">初回公開：中心機能</span>
               </div>
               <div class="feature-item">
                 <h4>発見・共有</h4>
-                <p>ログイン不要の閲覧、検索、作品の保存、URL共有</p>
+                <ul>
+                  <li>未ログインでも公開作品・編み図を一覧、検索、詳細、公開プロフィールから探せる。</li>
+                  <li>作品から出典の編み図へ、編み図から公開された制作例へ辿れる。作品のURLを共有できる。</li>
+                  <li>会員は気になる作品・編み図を保存する。保存と編み図の取得権は別に扱う。</li>
+                </ul>
                 <span class="scope-status">初回公開：中心機能と関連機能</span>
               </div>
               <div class="feature-item optional">
                 <h4>編み図</h4>
-                <p>登録、PDF配布、取得権限、ライブラリ、制作例</p>
+                <ul>
+                  <li>作者本人が編み図を下書き・公開し、説明・画像・制作情報・PDFを登録する。</li>
+                  <li>無料編み図を会員が取得すると利用権を記録し、ライブラリから認可付きでPDFを閲覧・ダウンロードできる。</li>
+                  <li>公開編み図を更新した場合の版管理・取得者への通知、関連する公開作品の制作例を扱う。</li>
+                </ul>
                 <span class="scope-status">無料配布は提供可能・必須ではない</span>
               </div>
               <div class="feature-item later">
                 <h4>販売</h4>
-                <p>販売資格、購入、注文・売上管理、返金</p>
+                <ul>
+                  <li>販売者の資格・規約同意・必要情報を確認し、有料編み図を公開する。</li>
+                  <li>決済通知をもとに注文・取得権・売上を確定し、購入履歴とライブラリに反映する。</li>
+                  <li>販売停止、返金、売上受取と取得済み編み図の提供継続を扱う。</li>
+                </ul>
                 <span class="scope-status">有料販売は初回公開の対象外</span>
               </div>
               <div class="feature-item open">
                 <h4>安全性・運営管理</h4>
-                <p>通報、ブロック、非表示措置、権利侵害への対応</p>
+                <ul>
+                  <li>会員による通報・ブロックと、問い合わせ・権利侵害の申告を受け付ける。</li>
+                  <li>運営が通報を審査し、必要に応じてコンテンツを非表示・復旧する。管理操作の記録を残す。</li>
+                  <li>販売者の確認や販売停止も扱うが、有料販売に関わる運営機能は初回公開の対象外。</li>
+                </ul>
                 <span class="scope-status">公開前に必要な範囲を決定</span>
+              </div>
+              <div class="feature-item open">
+                <h4>通知・個人設定</h4>
+                <ul>
+                  <li>アプリ内通知の一覧・既読状態を管理する。</li>
+                  <li>編み図更新を取得者に通知し、アプリ内・メールの受信設定を変更できる。</li>
+                  <li>初回公開で通知をどこまで稼働させるか、配送失敗時の監視・再試行を決める。</li>
+                </ul>
+                <span class="scope-status">初回公開の提供範囲は未決定</span>
+              </div>
+              <div class="feature-item open">
+                <h4>案内・問い合わせ</h4>
+                <ul>
+                  <li>サービス説明、使い方、FAQ、利用規約、プライバシー情報を公開する。</li>
+                  <li>問い合わせを受け付け、必要に応じて運営対応につなげる。</li>
+                  <li>有料販売向けの規約や販売者情報の表示は、販売開始時の要件として扱う。</li>
+                </ul>
+                <span class="scope-status">初回公開で必要な範囲は未決定</span>
               </div>
             </div>
           </figure>
@@ -1800,7 +1922,7 @@
             </div>
           </figure>
           <p class="source-note">
-            なお、機能の実装状況と、初回公開時に提供する機能の範囲は区別して整理します。
+            根拠：<span class="code-ref">docs/product/requirements.md</span>、<span class="code-ref">docs/planning/known-gaps.md</span>、現行の<span class="code-ref">app/</span>配下の画面・API。機能の実装状況と初回公開時に提供する範囲は区別して整理します。
           </p>
         </section>
 
@@ -1815,7 +1937,7 @@
           <div class="diagram-pair" style="margin-top: 18px">
             <figure>
               <figcaption>作品と出典</figcaption>
-              <p class="fig-note">出典は任意。内部・外部を合わせて新規登録は最大1件。</p>
+              <p class="fig-note">希望案：出典なしでも登録できる。出典がある場合は主な1件と、必要に応じた追加の出典を記録する。初回公開での採否は未決定。</p>
               <div class="flow">
                 <div class="node">ユーザー（投稿者）</div>
                 <div class="arrow" aria-hidden="true">↓</div>
@@ -1823,8 +1945,8 @@
                 <div class="arrow" aria-hidden="true">↓</div>
                 <div class="node">
                   <div class="fork">
-                    <div>内部の編み図<br />0〜1件</div>
-                    <div>外部サイト・書籍<br />0〜1件</div>
+                    <div>主な出典<br />0〜1件（内部・外部）</div>
+                    <div>追加の出典<br />0〜複数件（内部・外部）</div>
                   </div>
                 </div>
               </div>
@@ -1876,7 +1998,7 @@
               </tbody>
             </table>
           </div>
-          <p class="source-note">概念図は現行モデル名を併記した簡略図であり、物理ER図ではない。</p>
+          <p class="source-note">左図の出典の関係は希望案であり、現行実装ではない。現行の新規登録は内部・外部を合わせて最大1件。DBには内部編み図の単一参照と複数の外部リンクがあり、旧データの複数リンクは保持している。概念図は物理ER図ではない。</p>
         </section>
 
         <section id="principles" aria-labelledby="principles-title">
@@ -1932,10 +2054,10 @@
               </thead>
               <tbody>
                 <tr>
-                  <th>理解容易性・保守性</th>
+                  <th>理解容易性・保守性・拡張性</th>
                   <td>最優先の設計目標</td>
                   <td>
-                    必要な機能だけを理解して変更でき、休止後も再開しやすい。AI生成コードの妥当性を確認できる。
+                    必要な機能だけを理解して変更でき、新機能の追加時にも影響範囲を追える。休止後も再開しやすく、AI生成コードの妥当性を確認できる。
                   </td>
                 </tr>
                 <tr>
@@ -1958,16 +2080,14 @@
                   <td>決済の重複防止、ファイル保存・削除の失敗から回復できること。</td>
                 </tr>
                 <tr>
-                  <th>個人運用・費用</th>
-                  <td>希望</td>
-                  <td>
-                    一人で監視・復旧・デプロイできる。初期本番月3,000円程度が理想、旧試算3,638円も許容。
-                  </td>
-                </tr>
-                <tr>
                   <th>独立リリース</th>
                   <td>希望</td>
                   <td>画面とバックエンドを独立反映できる価値を追加負担と比較する。</td>
+                </tr>
+                <tr>
+                  <th>運用・監視</th>
+                  <td>希望／詳細は未決定</td>
+                  <td>一人で監視・復旧・デプロイできること。通知・ファイル削除・決済などの失敗をどう検知し、再試行・復旧するかは未決定。</td>
                 </tr>
                 <tr>
                   <th>性能・可用性・復旧</th>
@@ -1984,8 +2104,21 @@
               </tbody>
             </table>
           </div>
+          <h3 class="subhead">制約条件</h3>
+          <div class="matrix-wrap">
+            <table class="tradeoff matrix">
+              <thead><tr><th>領域</th><th>位置づけ</th><th>判断条件・確認事項</th></tr></thead>
+              <tbody>
+                <tr><th>対応ブラウザ</th><td>未決定</td><td>対象ブラウザとバージョン、モバイル対応範囲を決める。現行の自動E2EはChromiumのみで、対応要件を示すものではない。</td></tr>
+                <tr><th>予算・開発体制</th><td>希望</td><td>個人開発・運用を前提に、初期本番月3,000円程度が理想。既存資料の旧試算3,638円も許容範囲。現行の実費は未確認。</td></tr>
+                <tr><th>法令・権利</th><td>遵守は必須／詳細は未決定</td><td>著作権・個人情報・販売に関わる取扱いを公開範囲に応じて確認する。必要な表示、同意、保存期間などの具体条件は未確定。</td></tr>
+                <tr><th>外部サービス連携</th><td>現行構成の事実／選定は未決定</td><td>現行コードはGoogle OAuth、Cloudflareの配信・保存・画像、メール送信、Stripeと連携し、ステージングDBはNeonを利用。今後も維持すべき連携と代替可能な連携を決める。</td></tr>
+                <tr><th>既存技術と移行</th><td>現行構成の事実／採用方針は未決定</td><td>現行のNext.js、Worker、PostgreSQL・Prisma、R2と既存データが移行コストに影響する。採用技術を固定する制約かどうかは未決定。</td></tr>
+              </tbody>
+            </table>
+          </div>
           <p class="source-note">
-            既存資料の制約と今回の相談で確認した開発者の希望を整理。具体的な技術方式は第3部に分離した。
+            既存資料の要件・希望と、リポジトリの構成・テスト設定を整理。現行の実装事実と今後の採用条件を区別した。
           </p>
         </section>
 
@@ -2621,6 +2754,10 @@
               <p>作品公開を優先し、既存機能の再利用・再実装・延期をどう判断するか。</p>
             </div>
             <div class="card">
+              <h3>作品の出典をどう複数扱うか？</h3>
+              <p>主な出典と追加の出典を分ける案は適切か。複数登録を初回公開に含めるか、内部編み図の逆引きや旧データをどう扱うか。</p>
+            </div>
+            <div class="card">
               <h3>どう安全性を確認するか？</h3>
               <p>認証・公開HTML・画像保護・決済・復旧の要件を維持し、テストで確認できるか。</p>
             </div>
@@ -2770,6 +2907,8 @@
             </p>
           </div>
         </section>
+          </div>
+        </div>
       </main>
       <footer>
         <span>AmiLoop / プロダクトとアーキテクチャ</span
