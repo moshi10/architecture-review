@@ -2568,7 +2568,7 @@
             </div>
           </div>
           <p>
-            機能別の責務分割はどの候補でも検討できる。デプロイ単位と技術選定は別の判断であり、現段階では採用案を固定しない。
+            技術スタックを含めて再設計するC案を進める方針。A・B案は比較の基準として残す。C案の具体的な技術と配置は、以下の推奨構成を検証して決める。
           </p>
           <div class="candidate card">
             <h3>A. 現行技術を維持し、機能別モジュールに再設計</h3>
@@ -2627,32 +2627,41 @@
             </div>
           </div>
           <div class="candidate card">
-            <h3>C. 技術スタックを含めて再設計</h3>
+            <h3>C. 技術スタックを含めて再設計 <span class="label">選択した方向性</span></h3>
+            <p>暫定推奨は、React RouterのSSRを使う単一アプリ。フロントエンドとバックエンドの独立デプロイは、必要性が確認されてから判断する。</p>
             <figure>
-              <figcaption>構成イメージ</figcaption>
-              <p class="fig-note"></p>
+              <figcaption>暫定推奨構成</figcaption>
+              <p class="fig-note">1つのデプロイ単位の中で、画面の入出力と業務判断を分ける。</p>
               <div class="flow">
                 <div class="node">ブラウザ</div>
                 <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node strong">新しい画面・HTML配信方式</div>
+                <div class="node strong">React Router Framework Mode / SSR<br />Cloudflare Worker（単一デプロイ）</div>
                 <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">業務処理・データアクセス（配置は未決）</div>
+                <div class="node">Route loader・action・resource route<br />→ 作品・編み図・認証・運営の機能別モジュール</div>
                 <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">DB / ストレージ / 決済</div>
+                <div class="node">PostgreSQL / Prisma・R2・外部認証／メール<br />後段でStripe</div>
               </div>
             </figure>
+            <div class="matrix-wrap" style="margin-top: 16px"><table class="tradeoff matrix"><thead><tr><th>層</th><th>暫定案と責務</th></tr></thead><tbody>
+              <tr><th>公開画面</th><td>React RouterのSSRで作品・編み図・プロフィールのHTMLとmetadataを生成する。非公開情報はloaderで認可してから返す。</td></tr>
+              <tr><th>変更処理</th><td>actionは入力・認証・HTTP応答を担当し、作品・編み図などの機能別モジュールに業務処理を委譲する。routeからPrismaを直接使う経路を作らない。</td></tr>
+              <tr><th>ファイル・外部入口</th><td>PDF配信とWebhookはresource routeで扱う。PDFの利用権・Range・キャッシュ制御、Webhookの署名・冪等性は移行時に再検証する。</td></tr>
+              <tr><th>データと実行基盤</th><td>まずPostgreSQL・Prisma・R2と単一Workerを継続利用する案を検証する。既存データを活かせる可能性があるが、実測費用と互換性は未確認。</td></tr>
+              <tr><th>認証・定期処理</th><td>現行認証のReact Router上での動作を確認する。通知・削除などの定期処理は既存のCron要件を満たす入口を設計し、独立Workerは必要時に検討する。</td></tr>
+            </tbody></table></div>
             <div class="reason" style="margin-top: 16px">
               <div>
                 <strong>期待する利点</strong>
                 <p>
-                  自分が理解しやすい技術と設計規則を要件から選び直せる。単一構成も分離構成も候補。
+                  React・TypeScriptの経験と既存データを活かしながら、画面・HTTP処理・業務処理の責務を明確にできる。公開HTMLをSSRで提供し、運用するアプリは当初1つにできる。
                 </p>
               </div>
               <div>
                 <strong>負担・確認事項</strong>
-                <p>学習・再実装・回帰確認の負担。公開HTML、認可、決済整合性を再検証する必要。</p>
+                <p>Next.jsの画面・APIを移し替える費用は大きい。認証、画像・PDF、Cron、検索、公開HTML、将来の決済整合性を小さな実装で検証する必要がある。React Routerの採用バージョンも未決定。</p>
               </div>
             </div>
+            <p class="source-note">技術的な実現性の参照：<a href="https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/">CloudflareのReact Routerガイド</a>、<a href="https://reactrouter.com/start/framework/data-loading">loader</a>、<a href="https://reactrouter.com/how-to/resource-routes">resource route</a>。この構成は設計仮説であり、移行や費用の見積もりではない。</p>
           </div>
           <p class="source-note">
             通知配送などの部分的なWorker分離も、必要性が確認された場合に各候補と組み合わせられる。
@@ -2673,7 +2682,7 @@
                   <th>判断軸</th>
                   <th>A 機能別再設計</th>
                   <th>B FE/BE分離</th>
-                  <th>C 技術再選定</th>
+                  <th>C 技術再選定（選択方向）</th>
                 </tr>
               </thead>
               <tbody>
@@ -2681,13 +2690,13 @@
                   <th>局所性</th>
                   <td>機能の公開関数で限定</td>
                   <td>API契約で境界を明示</td>
-                  <td>設計規則から再定義</td>
+                  <td>loader・actionから機能別モジュールへ委譲</td>
                 </tr>
                 <tr>
                   <th>予測可能性</th>
                   <td>既存の配置を統一</td>
                   <td>画面と業務の場所を分離</td>
-                  <td>慣れた技術を選べる可能性</td>
+                  <td>route・業務処理・データ操作の配置規則を定義</td>
                 </tr>
                 <tr>
                   <th>理解の復元性</th>
@@ -2711,13 +2720,13 @@
                   <th>運用・費用</th>
                   <td>単一実行単位</td>
                   <td>通信・監視・互換管理が増える</td>
-                  <td>選定次第・未算定</td>
+                  <td>当初は単一Worker案。費用は未測定</td>
                 </tr>
                 <tr>
                   <th>SEO・安全性</th>
                   <td>現行方式を活用し改善</td>
                   <td>SSRとAPI認可を検証</td>
-                  <td>要件を満たす方式を実証</td>
+                  <td>SSR・loader認可・PDF配信を検証</td>
                 </tr>
                 <tr>
                   <th>収益化</th>
@@ -2729,7 +2738,7 @@
             </table>
           </div>
           <p class="source-note">
-            比較は設計仮説。認知負荷や移行工数の実測はない。技術刷新そのものを目的にしない。
+            比較は設計仮説。C案を進める方針だが、暫定推奨構成の認知負荷・移行工数・運用費は未測定。
           </p>
         </section>
 
@@ -2742,8 +2751,8 @@
           </div>
           <div class="capability-grid">
             <div class="card">
-              <h3>どの構成なら理解しやすいか？</h3>
-              <p>機能別の境界、画面とAPIの分離、技術選定をどう組み合わせるか。</p>
+              <h3>C案の単一構成で理解しやすくなるか？</h3>
+              <p>React Routerのroute、機能別モジュール、データアクセスの境界で変更箇所を予測できるか。独立APIが必要になる条件は何か。</p>
             </div>
             <div class="card">
               <h3>何を共通化し、何を分けるか？</h3>
@@ -2762,9 +2771,9 @@
               <p>認証・公開HTML・画像保護・決済・復旧の要件を維持し、テストで確認できるか。</p>
             </div>
           </div>
-          <h3 class="subhead">小さな検証案（未決定）</h3>
+          <h3 class="subhead">C案の小さな検証案（未実施）</h3>
           <p>
-            各候補で「作品詳細の公開範囲を変更する」設計を試し、変更箇所を特定する時間、修正する判断の数、必要なテスト、説明のしやすさを比較する。実装を全面移行する前に、自分が理解しやすいかを確かめる。
+            作品詳細の公開HTML・metadata・閲覧権限と、作品編集のactionを小さく試作する。routeから機能別モジュールまでの変更箇所、必要なテスト、説明のしやすさを現行構成と比較する。その後、認証とPDFのRange配信を実環境に近い条件で検証してから移行範囲を決める。
           </p>
         </section>
 
