@@ -1377,7 +1377,7 @@
             <p class="eyebrow">AmiLoop / product &amp; architecture</p>
             <h1>AmiLoopのサービスと今後の構成</h1>
             <p class="lead">
-              作品を残し、作り方を辿り、次の作品につなげるAmiLoopについて、プロダクトの目的からシステム要件、現行構成、今後の選択肢までを整理しました。
+              作品を残し、作り方を辿り、次の作品につなげるAmiLoopについて、プロダクトの目的からシステム要件、現行構成、今後の構成方針までを整理しました。
             </p>
             <p class="muted">
               エンジニアの友人との設計相談用。現行構成は2026-12-18のCodex調査（<span
@@ -1391,7 +1391,7 @@
             <strong>何を作るか<br />何を満たすか<br />どう実現するか</strong>
             <p>サービスの方針、実装で確認できた事実、今後の設計案を分けて示します。</p>
             <div aria-hidden="true" class="budget-divider"></div>
-            <p>技術選定と構成の変更範囲は未決定です。</p>
+            <p>今後のDBはSupabase東京リージョンを採用する方針。画面・実行基盤の詳細と移行方法は検証中です。</p>
           </aside>
         </div>
         <div class="document-layout">
@@ -1423,8 +1423,8 @@
                   </ul></li>
                   <li><a href="#part-options">第4部 アーキテクチャの検討</a><ul>
                     <li><a href="#motivation">再設計の目的</a></li>
-                    <li><a href="#candidates">構成候補</a></li>
-                    <li><a href="#comparison">比較・トレードオフ</a></li>
+                    <li><a href="#candidates">今後の構成</a></li>
+                    <li><a href="#comparison">選定理由・トレードオフ</a></li>
                     <li><a href="#review">相談事項と検証方法</a></li>
                   </ul></li>
                   <li class="appendix-link"><a href="#appendix">補足・出典</a></li>
@@ -2110,10 +2110,10 @@
               <thead><tr><th>領域</th><th>位置づけ</th><th>判断条件・確認事項</th></tr></thead>
               <tbody>
                 <tr><th>対応ブラウザ</th><td>未決定</td><td>対象ブラウザとバージョン、モバイル対応範囲を決める。現行の自動E2EはChromiumのみで、対応要件を示すものではない。</td></tr>
-                <tr><th>予算・開発体制</th><td>希望</td><td>個人開発・運用を前提に、初期本番月3,000円程度が理想。既存資料の旧試算3,638円も許容範囲。現行の実費は未確認。</td></tr>
+                <tr><th>予算・開発体制</th><td>希望</td><td>個人開発・運用を前提に、初期本番月3,000円程度が理想。既存資料の旧試算3,638円も許容範囲。Supabase東京リージョン採用後の本番・staging費用と予算上限は再確認が必要。</td></tr>
                 <tr><th>法令・権利</th><td>遵守は必須／詳細は未決定</td><td>著作権・個人情報・販売に関わる取扱いを公開範囲に応じて確認する。必要な表示、同意、保存期間などの具体条件は未確定。</td></tr>
-                <tr><th>外部サービス連携</th><td>現行構成の事実／選定は未決定</td><td>現行コードはGoogle OAuth、Cloudflareの配信・保存・画像、メール送信、Stripeと連携し、ステージングDBはNeonを利用。今後も維持すべき連携と代替可能な連携を決める。</td></tr>
-                <tr><th>既存技術と移行</th><td>現行構成の事実／採用方針は未決定</td><td>現行のNext.js、Worker、PostgreSQL・Prisma、R2と既存データが移行コストに影響する。採用技術を固定する制約かどうかは未決定。</td></tr>
+                <tr><th>外部サービス連携</th><td>現行構成の事実／今後のDB方針</td><td>現行コードはGoogle OAuth、Cloudflareの配信・保存・画像、メール送信、Stripeと連携し、ステージングDBはNeonを利用。今後のDBはSupabase東京リージョンを採用する方針。その他の連携の変更範囲は未決定。</td></tr>
+                <tr><th>既存技術と移行</th><td>現行構成の事実／一部選定済み</td><td>現行のNext.js、Worker、PostgreSQL・Prisma、R2と既存データが移行コストに影響する。PostgreSQLを維持し、DBの配置先をSupabase東京リージョンとする。その他の技術と移行範囲は検証中。</td></tr>
               </tbody>
             </table>
           </div>
@@ -2563,75 +2563,19 @@
         <section id="candidates" aria-labelledby="candidates-title">
           <div class="section-head">
             <div>
-              <span class="num">4.2 / OPTIONS</span>
-              <h2 id="candidates-title">構成候補</h2>
+              <span class="num">4.2 / DIRECTION</span>
+              <h2 id="candidates-title">今後の構成</h2>
             </div>
           </div>
           <p>
-            技術スタックを含めて再設計するC案を進める方針。A・B案は比較の基準として残す。C案の具体的な技術と配置は、以下の推奨構成を検証して決める。
+            今後のデータベースは、Supabaseの東京リージョンに配置したPostgreSQLを採用する。データベースの配置先を東京とする希望を優先した判断である。画面と実行基盤の構成、移行方法は引き続き検証する。
           </p>
           <div class="candidate card">
-            <h3>A. 現行技術を維持し、機能別モジュールに再設計</h3>
+            <h3>Supabase東京のPostgreSQLを採用</h3>
+            <p>現行のPostgreSQLとPrismaを活かし、作品・編み図の取得権や将来の決済で必要な行ロックと対話的トランザクションを維持する。React RouterのSSRと単一Cloudflare Workerは、今後のアプリ構成として検証する。フロントエンドとバックエンドの独立デプロイは、必要性が確認されてから判断する。</p>
             <figure>
-              <figcaption>構成イメージ</figcaption>
-              <p class="fig-note"></p>
-              <div class="flow">
-                <div class="node">ブラウザ</div>
-                <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node strong">Next.js / 単一Worker</div>
-                <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">作品・編み図・認証・決済の公開関数</div>
-                <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">DB / R2 / Stripe</div>
-              </div>
-            </figure>
-            <div class="reason" style="margin-top: 16px">
-              <div>
-                <strong>期待する利点</strong>
-                <p>通信境界を増やさず、業務判断の場所を固定できる。既存の安全性を活かせる。</p>
-              </div>
-              <div>
-                <strong>負担・確認事項</strong>
-                <p>Next.js固有の仕組みは残る。既存コードの理解・移行が負担になる可能性。</p>
-              </div>
-            </div>
-          </div>
-          <div class="candidate card">
-            <h3>B. Next.jsと独立バックエンドに分離</h3>
-            <figure>
-              <figcaption>構成イメージ</figcaption>
-              <p class="fig-note"></p>
-              <div class="flow">
-                <div class="node">ブラウザ</div>
-                <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node strong">Next.js：画面・公開HTML</div>
-                <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">API契約 → バックエンド：機能別モジュール</div>
-                <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">DB / R2 / Stripe</div>
-              </div>
-            </figure>
-            <div class="reason" style="margin-top: 16px">
-              <div>
-                <strong>期待する利点</strong>
-                <p>
-                  画面と業務処理の境界が明確。フロントはAPI契約を中心に理解でき、独立リリースも可能。
-                </p>
-              </div>
-              <div>
-                <strong>負担・確認事項</strong>
-                <p>
-                  通信失敗、認証・Cookie・CSRF、互換性、監視が増える。SEOとPDF配信の検証が必要。
-                </p>
-              </div>
-            </div>
-          </div>
-          <div class="candidate card">
-            <h3>C. 技術スタックを含めて再設計 <span class="label">選択した方向性</span></h3>
-            <p>暫定推奨は、React RouterのSSRを使う単一アプリ。フロントエンドとバックエンドの独立デプロイは、必要性が確認されてから判断する。</p>
-            <figure>
-              <figcaption>暫定推奨構成</figcaption>
-              <p class="fig-note">1つのデプロイ単位の中で、画面の入出力と業務判断を分ける。</p>
+              <figcaption>検証する構成</figcaption>
+              <p class="fig-note">DBの配置先は選定済み。1つのデプロイ単位の中で画面の入出力と業務判断を分ける構成は検証対象。</p>
               <div class="flow">
                 <div class="node">ブラウザ</div>
                 <div class="arrow" aria-hidden="true">↓</div>
@@ -2639,32 +2583,40 @@
                 <div class="arrow" aria-hidden="true">↓</div>
                 <div class="node">Route loader・action・resource route<br />→ 作品・編み図・認証・運営の機能別モジュール</div>
                 <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">PostgreSQL / Prisma・R2・外部認証／メール<br />後段でStripe</div>
+                <div class="node">Supabase東京：PostgreSQL / Prisma<br />R2 / 認証・メール / 有料販売開始時にStripe</div>
               </div>
             </figure>
             <div class="matrix-wrap" style="margin-top: 16px"><table class="tradeoff matrix"><thead><tr><th>層</th><th>暫定案と責務</th></tr></thead><tbody>
               <tr><th>公開画面</th><td>React RouterのSSRで作品・編み図・プロフィールのHTMLとmetadataを生成する。非公開情報はloaderで認可してから返す。</td></tr>
-              <tr><th>変更処理</th><td>actionは入力・認証・HTTP応答を担当し、作品・編み図などの機能別モジュールに業務処理を委譲する。routeからPrismaを直接使う経路を作らない。</td></tr>
+              <tr><th>変更処理</th><td>actionは入力・認証・HTTP応答を担当し、作品・編み図などの機能別モジュールに業務処理を委譲する。routeからDBを直接操作する経路を作らない。</td></tr>
               <tr><th>ファイル・外部入口</th><td>PDF配信とWebhookはresource routeで扱う。PDFの利用権・Range・キャッシュ制御、Webhookの署名・冪等性は移行時に再検証する。</td></tr>
-              <tr><th>データと実行基盤</th><td>まずPostgreSQL・Prisma・R2と単一Workerを継続利用する案を検証する。既存データを活かせる可能性があるが、実測費用と互換性は未確認。</td></tr>
+              <tr><th>データと実行基盤</th><td>DBはSupabase東京のPostgreSQLを採用する。画像・PDFはR2を使う構成を検証する。Workerからの接続にはHyperdriveを候補とし、Prismaの接続アダプター、マイグレーション用接続、実測費用を確認する。</td></tr>
               <tr><th>認証・定期処理</th><td>現行認証のReact Router上での動作を確認する。通知・削除などの定期処理は既存のCron要件を満たす入口を設計し、独立Workerは必要時に検討する。</td></tr>
             </tbody></table></div>
             <div class="reason" style="margin-top: 16px">
               <div>
                 <strong>期待する利点</strong>
                 <p>
-                  React・TypeScriptの経験と既存データを活かしながら、画面・HTTP処理・業務処理の責務を明確にできる。公開HTMLをSSRで提供し、運用するアプリは当初1つにできる。
+                  React・TypeScriptと既存のPostgreSQLの知識を活かしながら、画面・HTTP処理・業務処理の責務を明確にできる。公開HTMLをSSRで提供し、運用するアプリは当初1つにできる。DBの東京配置も満たせる。
                 </p>
               </div>
               <div>
                 <strong>負担・確認事項</strong>
-                <p>Next.jsの画面・APIを移し替える費用は大きい。認証、画像・PDF、Cron、検索、公開HTML、将来の決済整合性を小さな実装で検証する必要がある。React Routerの採用バージョンも未決定。</p>
+                <p>Next.jsの画面・APIを移し替える費用は大きい。認証、画像・PDF、Cron、検索、公開HTMLを小さな実装で検証する。SupabaseのPostgreSQLバージョン、現行マイグレーション、Workerからの接続、バックアップ、費用も確認する。React Routerの採用バージョンは未決定。</p>
               </div>
             </div>
-            <p class="source-note">技術的な実現性の参照：<a href="https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/">CloudflareのReact Routerガイド</a>、<a href="https://reactrouter.com/start/framework/data-loading">loader</a>、<a href="https://reactrouter.com/how-to/resource-routes">resource route</a>。この構成は設計仮説であり、移行や費用の見積もりではない。</p>
+            <h4 class="subhead">選定理由と移行前に確認すること</h4>
+            <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>項目</th><th>選定理由・確認済みの事実</th><th>未確認の実装条件</th></tr></thead><tbody>
+              <tr><th>配置と運用</th><td>Supabaseは東京リージョンを指定できる。PostgreSQLを維持するため、現行のデータ型や業務処理を活かしやすい。</td><td>東京での接続遅延、stagingを含む費用と復旧方法を測定・確認する。</td></tr>
+              <tr><th>スキーマ</th><td><span class="code-ref">prisma/schema.prisma</span>とマイグレーションは<code>uuidv7()</code>を使用する。</td><td>東京の新規プロジェクトで使えるPostgreSQLバージョンと<code>uuidv7()</code>の有無を確認し、必要ならID生成方法とマイグレーションを調整する。</td></tr>
+              <tr><th>Workerからの接続</th><td><span class="code-ref">lib/infrastructure/prisma.ts</span>はWorker実行時にNeon専用アダプターを使い、他の接続先を拒否する。</td><td>HyperdriveとPostgreSQL用アダプターの組み合わせを試し、Prisma Migrateの接続先を分ける。無料取得の<code>FOR UPDATE</code>と対話的トランザクションも動作確認する。</td></tr>
+              <tr><th>公開範囲と保護</th><td>初回公開は作品の共有が判断基準で、有料販売は対象外。</td><td>Prismaだけを使う場合のSupabase Data API設定、認証・取得権のキャッシュ、DBとR2の個別バックアップを確認する。</td></tr>
+            </tbody></table></div>
+            <p class="source-note">参照：<a href="https://supabase.com/docs/guides/platform/regions">Supabaseのリージョン</a>、<a href="https://www.postgresql.org/docs/18/release-18.html">PostgreSQL 18のuuidv7()</a>、<a href="https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/supabase/">CloudflareのSupabase接続例</a>、<a href="https://supabase.com/docs/guides/database/prisma">SupabaseのPrisma接続ガイド</a>。DBの採用方針と、接続・移行が完了した事実は区別する。</p>
+            <p class="source-note">画面構成の参照：<a href="https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/">CloudflareのReact Routerガイド</a>、<a href="https://reactrouter.com/start/framework/data-loading">loader</a>、<a href="https://reactrouter.com/how-to/resource-routes">resource route</a>。画面・実行基盤の構成は設計仮説であり、移行や費用の見積もりではない。</p>
           </div>
           <p class="source-note">
-            通知配送などの部分的なWorker分離も、必要性が確認された場合に各候補と組み合わせられる。
+            通知配送などの部分的なWorker分離も、必要性が確認された場合に検討する。
           </p>
         </section>
 
@@ -2672,7 +2624,7 @@
           <div class="section-head">
             <div>
               <span class="num">4.3 / TRADE-OFFS</span>
-              <h2 id="comparison-title">比較・トレードオフ</h2>
+              <h2 id="comparison-title">選定理由・トレードオフ</h2>
             </div>
           </div>
           <div class="matrix-wrap">
@@ -2680,65 +2632,56 @@
               <thead>
                 <tr>
                   <th>判断軸</th>
-                  <th>A 機能別再設計</th>
-                  <th>B FE/BE分離</th>
-                  <th>C 技術再選定（選択方向）</th>
+                  <th>Supabase東京を選ぶ理由</th>
+                  <th>受け入れる負担・未確認事項</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <th>局所性</th>
-                  <td>機能の公開関数で限定</td>
-                  <td>API契約で境界を明示</td>
-                  <td>loader・actionから機能別モジュールへ委譲</td>
+                  <th>データ配置</th>
+                  <td>DBを東京リージョンに配置できる</td>
+                  <td>Workerから東京DBまでの実測遅延は未確認。DB以外のデータ保管場所は個別に確認</td>
                 </tr>
                 <tr>
-                  <th>予測可能性</th>
-                  <td>既存の配置を統一</td>
-                  <td>画面と業務の場所を分離</td>
-                  <td>route・業務処理・データ操作の配置規則を定義</td>
+                  <th>変更容易性</th>
+                  <td>PostgreSQLとPrismaを継続し、業務処理の境界の整理に集中できる</td>
+                  <td>現行のNeon専用接続コードを変更し、接続設定とマイグレーションを検証する</td>
                 </tr>
                 <tr>
-                  <th>理解の復元性</th>
-                  <td>機能別仕様とテスト</td>
-                  <td>API仕様と機能別テスト</td>
-                  <td>新しい設計文書を整備</td>
+                  <th>データの整合性</th>
+                  <td>現行の行ロックと対話的トランザクションを活かしやすい</td>
+                  <td>新しい接続経路で無料取得と将来の決済処理を再検証する</td>
                 </tr>
                 <tr>
-                  <th>AIとの協働</th>
-                  <td>内部依存を制限</td>
-                  <td>契約と変更範囲を制限</td>
-                  <td>規則を最初から定義</td>
+                  <th>SEO・認可</th>
+                  <td>公開HTMLと認可はアプリ側で設計を続けられる</td>
+                  <td>SSR、loader認可、PDF配信は画面構成の変更時に検証する</td>
                 </tr>
                 <tr>
-                  <th>公開・移行工数</th>
-                  <td>比較的小さいが既存理解が必要</td>
-                  <td>API移行と認証再設計</td>
-                  <td>再実装範囲次第で大きい</td>
+                  <th>検索・性能</th>
+                  <td>PostgreSQL上で現行の検索処理を活かせる</td>
+                  <td>東京DBへの通信、インデックス、想定データ量で測定する</td>
                 </tr>
                 <tr>
-                  <th>運用・費用</th>
-                  <td>単一実行単位</td>
-                  <td>通信・監視・互換管理が増える</td>
-                  <td>当初は単一Worker案。費用は未測定</td>
+                  <th>運用負荷・費用</th>
+                  <td>管理型PostgreSQLを使い、DBサーバー自体の運用を減らせる</td>
+                  <td>CloudflareとSupabaseの両方を監視する。無料プランの停止条件と有料プランの費用を予算に照らす</td>
                 </tr>
                 <tr>
-                  <th>SEO・安全性</th>
-                  <td>現行方式を活用し改善</td>
-                  <td>SSRとAPI認可を検証</td>
-                  <td>SSR・loader認可・PDF配信を検証</td>
+                  <th>独立リリース</th>
+                  <td>DBの配置先はアプリのデプロイ単位と独立して選べる</td>
+                  <td>画面と業務処理の独立リリースは単一Worker案では実現しない。必要性は未決定</td>
                 </tr>
                 <tr>
-                  <th>収益化</th>
-                  <td>既存決済を活用可能</td>
-                  <td>決済責務をAPIに集約可能</td>
-                  <td>決済の整合性・冪等性を再検証</td>
+                  <th>将来の有料販売</th>
+                  <td>PostgreSQL向けの既存処理を活かせる範囲が広い</td>
+                  <td>有料販売を始める前に通知再送、返金、売上更新の整合性を再検証する</td>
                 </tr>
               </tbody>
             </table>
           </div>
           <p class="source-note">
-            比較は設計仮説。C案を進める方針だが、暫定推奨構成の認知負荷・移行工数・運用費は未測定。
+            Supabase東京の採用は利用者の方針。上表の実装上の利点は既存コードからの見込みであり、応答時間・移行工数・運用費は未測定。
           </p>
         </section>
 
@@ -2751,8 +2694,12 @@
           </div>
           <div class="capability-grid">
             <div class="card">
-              <h3>C案の単一構成で理解しやすくなるか？</h3>
+              <h3>単一構成で理解しやすくなるか？</h3>
               <p>React Routerのroute、機能別モジュール、データアクセスの境界で変更箇所を予測できるか。独立APIが必要になる条件は何か。</p>
+            </div>
+            <div class="card">
+              <h3>Supabase東京への移行をどう進めるか？</h3>
+              <p>PostgreSQLバージョンと<code>uuidv7()</code>を確認したうえで、既存マイグレーションとデータをどう移すか。Workerからの接続と認可をどの段階で検証するか。</p>
             </div>
             <div class="card">
               <h3>何を共通化し、何を分けるか？</h3>
@@ -2771,9 +2718,9 @@
               <p>認証・公開HTML・画像保護・決済・復旧の要件を維持し、テストで確認できるか。</p>
             </div>
           </div>
-          <h3 class="subhead">C案の小さな検証案（未実施）</h3>
+          <h3 class="subhead">小さな検証案（未実施）</h3>
           <p>
-            作品詳細の公開HTML・metadata・閲覧権限と、作品編集のactionを小さく試作する。routeから機能別モジュールまでの変更箇所、必要なテスト、説明のしやすさを現行構成と比較する。その後、認証とPDFのRange配信を実環境に近い条件で検証してから移行範囲を決める。
+            まずSupabase東京の検証用DBでPostgreSQLバージョン、<code>uuidv7()</code>、Prismaマイグレーションを確認する。次にWorkerからの接続と、無料取得の行ロック・対話的トランザクションを試す。画面構成は作品詳細の公開HTML・metadata・閲覧権限と作品編集のactionを小さく試作し、説明のしやすさを現行構成と比較する。将来のStripe通知再送・返金、認証、PDFのRange配信も移行範囲を確定する前に検証する。
           </p>
         </section>
 
@@ -2842,6 +2789,7 @@
           </p>
           <details class="card" style="margin-top: 14px">
             <summary>既存資料の費用試算（再見積もり前の参考値）</summary>
+            <p class="source-note">以下はNeonを使う旧試算であり、採用方針のSupabase東京の見積もりではない。<a href="https://supabase.com/kb/faqs/platform/database-only-cost">Supabase公式のDBのみの費用</a>では、停止しないProプランの本番1プロジェクトが月25ドルから。旧試算と同じ1ドル＝150円ならDBだけで月3,750円となり、希望の月3,000円を超える。Worker、R2、stagingなどを含めて再見積もりする。</p>
             <p>
               既存資料は、公開初期を登録100人・月1万PV、成長例を月10万PV・R2計100GBと仮定。1ドル＝150円、30日、本番のみの試算で、前者が約3,638円／月、後者が約4,100円／月。Neon
               0.25CUの24時間稼働＝180CU時間を基本ケースとした。
