@@ -917,6 +917,26 @@
       .candidate li {
         margin: 4px 0;
       }
+      .architecture-columns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+      .architecture-columns .flow { margin: 0; }
+      .directory-tree {
+        margin: 14px 0;
+        padding: 20px;
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--white);
+        font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      .release-work { min-width: 1160px; }
+      .release-work th, .release-work td { padding: 11px 12px; }
+      .release-work td:first-child { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+      .release-work td:last-child { white-space: nowrap; }
+      .release-fork { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
       .evidence {
         border-left: 4px solid var(--clay);
       }
@@ -968,10 +988,16 @@
         color: #8a432d;
       }
       @media (max-width: 760px) {
+        .architecture-columns { grid-template-columns: 1fr; }
+        .release-fork { grid-template-columns: 1fr; }
         .part-head {
           margin-top: 58px;
           padding: 18px;
         }
+      }
+      @media (max-width: 520px) {
+        .release-work { min-width: 0; }
+        .release-work td:first-child, .release-work td:last-child { white-space: normal; }
       }
       @media print {
         .part-head {
@@ -979,6 +1005,8 @@
           padding: 12px;
           break-after: avoid;
         }
+        .release-work { min-width: 0; font-size: 10px; }
+        .release-work th, .release-work td { padding: 5px; }
       }
       @media (max-width: 760px) {
         .candidate .fork {
@@ -1426,6 +1454,12 @@
                     <li><a href="#candidates">今後の構成</a></li>
                     <li><a href="#comparison">選定理由・トレードオフ</a></li>
                     <li><a href="#review">相談事項と検証方法</a></li>
+                  </ul></li>
+                  <li><a href="#part-release">第5部 リリース計画</a><ul>
+                    <li><a href="#release-roadmap">公開までのロードマップ</a></li>
+                    <li><a href="#release-work">優先順位と作業管理</a></li>
+                    <li><a href="#release-prototype">最初の成果物</a></li>
+                    <li><a href="#release-gate">初回公開の判断基準</a></li>
                   </ul></li>
                   <li class="appendix-link"><a href="#appendix">補足・出典</a></li>
                 </ul>
@@ -2567,161 +2601,218 @@
               <h2 id="candidates-title">今後の構成</h2>
             </div>
           </div>
-          <p>
-            今後のデータベースは、Supabaseの東京リージョンに配置したPostgreSQLを採用する。データベースの配置先を東京とする希望を優先した判断である。画面と実行基盤の構成、移行方法は引き続き検証する。
-          </p>
+          <p>今後のDBはSupabase東京リージョンのPostgreSQLを採用する方針。アプリケーションはTanStack StartをCloudflare Workersの単一デプロイで動かし、機能別モジュラーモノリスとする案を検証する。現行のNext.js / OpenNext実装からの移行は決定・完了していない。</p>
           <div class="candidate card">
-            <h3>Supabase東京のPostgreSQLを採用</h3>
-            <p>現行のPostgreSQLとPrismaを活かし、作品・編み図の取得権や将来の決済で必要な行ロックと対話的トランザクションを維持する。React RouterのSSRと単一Cloudflare Workerは、今後のアプリ構成として検証する。フロントエンドとバックエンドの独立デプロイは、必要性が確認されてから判断する。</p>
+            <h3>候補：機能別モジュラーモノリス</h3>
+            <p>フロントエンドとバックエンドの責務はコード上で分ける。デプロイ単位は当初1つとし、独立デプロイや機能ごとのWorker分離は必要性が確認された場合に判断する。</p>
             <figure>
-              <figcaption>検証する構成</figcaption>
-              <p class="fig-note">DBの配置先は選定済み。1つのデプロイ単位の中で画面の入出力と業務判断を分ける構成は検証対象。</p>
+              <figcaption>システム全体構成（検証案）</figcaption>
+              <p class="fig-note">実線の処理経路を想定した概念図。外部サービスの利用は現行から継続する想定で、接続・配信方法は試作で確認する。</p>
               <div class="flow">
-                <div class="node">ブラウザ</div>
+                <div class="node">ブラウザ</div><div class="arrow" aria-hidden="true">↓</div>
+                <div class="node strong">Cloudflare Workers（単一デプロイ）<br />TanStack Start / React・SSR・ルーティング</div>
+                <div class="node">HTTP入口：Server Functions（アプリ内の呼び出し） / Server Routes（Webhook・PDF配信・外部API）<br />非HTTP入口：Cron Trigger → 同じWorkerの<code>scheduled</code> handler</div>
+                <div class="node">Projects / Patterns / Accounts / Commerce / Moderation / Notifications<br />業務処理・操作別の認可・データアクセス</div>
                 <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node strong">React Router Framework Mode / SSR<br />Cloudflare Worker（単一デプロイ）</div>
+                <div class="node">共通インフラ：Prisma / R2クライアント / Better Auth / Stripe・メール連携<br />監視方針：Workersのログ・トレース → OpenTelemetry（OTLP） → New Relic</div>
                 <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">Route loader・action・resource route<br />→ 作品・編み図・認証・運営の機能別モジュール</div>
-                <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">Supabase東京：PostgreSQL / Prisma<br />R2 / 認証・メール / 有料販売開始時にStripe</div>
+                <div class="node warm">Hyperdrive → Supabase PostgreSQL（東京）<br />Cloudflare R2・Cloudflare Images / Stripe / メール送信サービス / New Relic</div>
               </div>
             </figure>
-            <div class="matrix-wrap" style="margin-top: 16px"><table class="tradeoff matrix"><thead><tr><th>層</th><th>暫定案と責務</th></tr></thead><tbody>
-              <tr><th>公開画面</th><td>React RouterのSSRで作品・編み図・プロフィールのHTMLとmetadataを生成する。非公開情報はloaderで認可してから返す。</td></tr>
-              <tr><th>変更処理</th><td>actionは入力・認証・HTTP応答を担当し、作品・編み図などの機能別モジュールに業務処理を委譲する。routeからDBを直接操作する経路を作らない。</td></tr>
-              <tr><th>ファイル・外部入口</th><td>PDF配信とWebhookはresource routeで扱う。PDFの利用権・Range・キャッシュ制御、Webhookの署名・冪等性は移行時に再検証する。</td></tr>
-              <tr><th>データと実行基盤</th><td>DBはSupabase東京のPostgreSQLを採用する。画像・PDFはR2を使う構成を検証する。Workerからの接続にはHyperdriveを候補とし、Prismaの接続アダプター、マイグレーション用接続、実測費用を確認する。</td></tr>
-              <tr><th>認証・定期処理</th><td>現行認証のReact Router上での動作を確認する。通知・削除などの定期処理は既存のCron要件を満たす入口を設計し、独立Workerは必要時に検討する。</td></tr>
-            </tbody></table></div>
-            <div class="reason" style="margin-top: 16px">
-              <div>
-                <strong>期待する利点</strong>
-                <p>
-                  React・TypeScriptと既存のPostgreSQLの知識を活かしながら、画面・HTTP処理・業務処理の責務を明確にできる。公開HTMLをSSRで提供し、運用するアプリは当初1つにできる。DBの東京配置も満たせる。
-                </p>
+            <figure style="margin-top: 16px">
+              <figcaption>アプリケーション内部構成（検証案）</figcaption>
+              <p class="fig-note">入口ごとに認証と入力検証を行い、業務判断を機能内へ委譲する。矢印は主な依存方向を示す。</p>
+              <div class="architecture-columns">
+                <div class="flow">
+                  <div class="node"><strong>画面</strong>routes / components<br />SSR・画面描画・ユーザー操作</div>
+                  <div class="arrow" aria-hidden="true">↓</div>
+                  <div class="node"><strong>Server Functions</strong>入力検証・認証コンテキスト・HTTP応答<br />画面内RPCの入口</div>
+                </div>
+                <div class="flow">
+                  <div class="node"><strong>外部・非画面の入口</strong>Server Routes：Stripe Webhook、PDF配信<br />Worker <code>scheduled</code>：定期通知・削除など</div>
+                  <div class="arrow" aria-hidden="true">↓</div>
+                  <div class="node"><strong>入口固有の検証</strong>署名・冪等性、取得権・Range・キャッシュ、実行対象と再試行</div>
+                </div>
               </div>
-              <div>
-                <strong>負担・確認事項</strong>
-                <p>Next.jsの画面・APIを移し替える費用は大きい。認証、画像・PDF、Cron、検索、公開HTMLを小さな実装で検証する。SupabaseのPostgreSQLバージョン、現行マイグレーション、Workerからの接続、バックアップ、費用も確認する。React Routerの採用バージョンは未決定。</p>
-              </div>
-            </div>
-            <h4 class="subhead">選定理由と移行前に確認すること</h4>
-            <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>項目</th><th>選定理由・確認済みの事実</th><th>未確認の実装条件</th></tr></thead><tbody>
-              <tr><th>配置と運用</th><td>Supabaseは東京リージョンを指定できる。PostgreSQLを維持するため、現行のデータ型や業務処理を活かしやすい。</td><td>東京での接続遅延、stagingを含む費用と復旧方法を測定・確認する。</td></tr>
-              <tr><th>スキーマ</th><td><span class="code-ref">prisma/schema.prisma</span>とマイグレーションは<code>uuidv7()</code>を使用する。</td><td>東京の新規プロジェクトで使えるPostgreSQLバージョンと<code>uuidv7()</code>の有無を確認し、必要ならID生成方法とマイグレーションを調整する。</td></tr>
-              <tr><th>Workerからの接続</th><td><span class="code-ref">lib/infrastructure/prisma.ts</span>はWorker実行時にNeon専用アダプターを使い、他の接続先を拒否する。</td><td>HyperdriveとPostgreSQL用アダプターの組み合わせを試し、Prisma Migrateの接続先を分ける。無料取得の<code>FOR UPDATE</code>と対話的トランザクションも動作確認する。</td></tr>
-              <tr><th>公開範囲と保護</th><td>初回公開は作品の共有が判断基準で、有料販売は対象外。</td><td>Prismaだけを使う場合のSupabase Data API設定、認証・取得権のキャッシュ、DBとR2の個別バックアップを確認する。</td></tr>
-            </tbody></table></div>
-            <p class="source-note">参照：<a href="https://supabase.com/docs/guides/platform/regions">Supabaseのリージョン</a>、<a href="https://www.postgresql.org/docs/18/release-18.html">PostgreSQL 18のuuidv7()</a>、<a href="https://developers.cloudflare.com/hyperdrive/examples/connect-to-postgres/postgres-database-providers/supabase/">CloudflareのSupabase接続例</a>、<a href="https://supabase.com/docs/guides/database/prisma">SupabaseのPrisma接続ガイド</a>。DBの採用方針と、接続・移行が完了した事実は区別する。</p>
-            <p class="source-note">画面構成の参照：<a href="https://developers.cloudflare.com/workers/framework-guides/web-apps/react-router/">CloudflareのReact Routerガイド</a>、<a href="https://reactrouter.com/start/framework/data-loading">loader</a>、<a href="https://reactrouter.com/how-to/resource-routes">resource route</a>。画面・実行基盤の構成は設計仮説であり、移行や費用の見積もりではない。</p>
+              <div class="arrow" aria-hidden="true">↓</div>
+              <div class="node strong">機能別モジュール：Projects / Patterns / Accounts / Commerce / Moderation / Notifications<br />service：業務判断・操作別認可 → repository：機能のデータアクセス</div>
+              <div class="arrow" aria-hidden="true">↓</div>
+              <div class="node">infrastructure：database / storage / auth / stripe / email → 外部サービス<br />Workersのログ・トレース → OpenTelemetry（OTLP） → New Relic</div>
+            </figure>
+            <p class="source-note">Server Functionsはアプリ内から呼ぶRPC、Server Routesは外部から呼ばれるHTTP入口に使う。画面のloaderはクライアント遷移時にも実行されるため、Prismaや秘密情報を直接参照しない。定期処理はTanStack StartのHTTPルートではなく、Cloudflare Workerのカスタム入口の<code>scheduled</code>で受ける。参照：<a href="https://tanstack.com/start/latest/docs/framework/react/guide/server-functions">TanStack Start Server Functions</a>、<a href="https://tanstack.com/start/latest/docs/framework/react/guide/server-routes">Server Routes</a>、<a href="https://tanstack.com/start/latest/docs/framework/react/guide/execution-model">Execution Model</a>、<a href="https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/">Cloudflare TanStack Startガイド</a>。</p>
           </div>
-          <p class="source-note">
-            通知配送などの部分的なWorker分離も、必要性が確認された場合に検討する。
-          </p>
+          <h3 class="subhead">機能単位のディレクトリ案</h3>
+          <pre class="directory-tree" aria-label="機能別ディレクトリ構成案">src/
+├── routes/                       # 画面ルート・外部向けServer Routes
+├── components/                   # 複数機能で使う表示部品
+├── features/
+│   ├── projects/
+│   │   ├── components/           # 作品専用UI
+│   │   ├── server-functions.ts    # createServerFnによるアプリ内入口
+│   │   ├── service.server.ts      # 業務処理・操作別認可
+│   │   ├── repository.server.ts   # 作品のデータアクセス
+│   │   ├── schema.ts             # 共有可能な入力・出力スキーマ
+│   │   └── service.test.ts       # 公開・所有権等の局所テスト
+│   ├── patterns/
+│   ├── accounts/
+│   ├── commerce/
+│   ├── moderation/
+│   └── notifications/
+├── infrastructure/
+│   ├── database/                 # Prisma・Hyperdrive接続（サーバー専用）
+│   ├── storage/                  # R2・画像処理（サーバー専用）
+│   ├── auth/                     # Better Auth・セッション（サーバー専用）
+│   ├── stripe/                   # 決済クライアント（サーバー専用）
+│   └── email/                    # メール送信（サーバー専用）
+└── server.ts                     # Worker入口：fetch・scheduled（必要時）</pre>
+          <p>このツリーは配置の例であり、全機能に同じファイルを強制しない。小さな機能はserviceとrepositoryを統合してよい。<code>routes</code>はURLと画面、HTTP入口の結線に集中し、<code>components</code>は表示、<code>features</code>は機能の業務処理とデータアクセス、<code>infrastructure</code>は技術固有の接続を担当する。作品の変更は原則<code>features/projects</code>を中心に追えるようにする。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>依存の方向</th><th>扱い</th></tr></thead><tbody>
+            <tr><th>画面 → 機能</th><td>画面やloaderはServer Functionを呼び、serviceへ処理を委譲する。画面からPrismaを直接使わない。</td></tr>
+            <tr><th>機能 → 共通基盤</th><td>serviceは必要なrepositoryと認証コンテキストを使う。repositoryがPrismaなどの基盤を利用し、接続詳細を機能内へ広げない。</td></tr>
+            <tr><th>機能 → 別機能</th><td>別機能のrepositoryや内部テーブルに直接依存しない。必要な操作だけを公開した関数、または明示した共通データを介し、依存元と更新責任を記録する。</td></tr>
+            <tr><th>入口 → 業務判断</th><td>SSR、Server Function、Server Route、Cronから同じ操作のserviceを呼ぶ。公開閲覧・編集・取得・販売資格は要件が異なるため、操作別の判定を維持する。</td></tr>
+          </tbody></table></div>
+          <p class="source-note">サーバー専用のservice、repository、infrastructureには<code>.server.ts</code>を付け、クライアントからの誤importをビルド時に検出する。<code>server-functions.ts</code>は<code>createServerFn</code>の定義だけを公開し、秘密情報をhandlerの外へ出さない。共有の<code>schema.ts</code>には秘密を置かない。開発時とビルド時のimport保護に加えて、生成したクライアントbundleにPrisma・秘密情報が含まれないことを確認する。参照：<a href="https://tanstack.com/start/latest/docs/framework/react/guide/import-protection">TanStack Start Import Protection</a>、<a href="https://tanstack.com/start/latest/docs/framework/react/guide/environment-functions">Environment Functions</a>。</p>
         </section>
 
         <section id="comparison" aria-labelledby="comparison-title">
-          <div class="section-head">
-            <div>
-              <span class="num">4.3 / TRADE-OFFS</span>
-              <h2 id="comparison-title">選定理由・トレードオフ</h2>
-            </div>
-          </div>
-          <div class="matrix-wrap">
-            <table class="tradeoff matrix">
-              <thead>
-                <tr>
-                  <th>判断軸</th>
-                  <th>Supabase東京を選ぶ理由</th>
-                  <th>受け入れる負担・未確認事項</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th>データ配置</th>
-                  <td>DBを東京リージョンに配置できる</td>
-                  <td>Workerから東京DBまでの実測遅延は未確認。DB以外のデータ保管場所は個別に確認</td>
-                </tr>
-                <tr>
-                  <th>変更容易性</th>
-                  <td>PostgreSQLとPrismaを継続し、業務処理の境界の整理に集中できる</td>
-                  <td>現行のNeon専用接続コードを変更し、接続設定とマイグレーションを検証する</td>
-                </tr>
-                <tr>
-                  <th>データの整合性</th>
-                  <td>現行の行ロックと対話的トランザクションを活かしやすい</td>
-                  <td>新しい接続経路で無料取得と将来の決済処理を再検証する</td>
-                </tr>
-                <tr>
-                  <th>SEO・認可</th>
-                  <td>公開HTMLと認可はアプリ側で設計を続けられる</td>
-                  <td>SSR、loader認可、PDF配信は画面構成の変更時に検証する</td>
-                </tr>
-                <tr>
-                  <th>検索・性能</th>
-                  <td>PostgreSQL上で現行の検索処理を活かせる</td>
-                  <td>東京DBへの通信、インデックス、想定データ量で測定する</td>
-                </tr>
-                <tr>
-                  <th>運用負荷・費用</th>
-                  <td>管理型PostgreSQLを使い、DBサーバー自体の運用を減らせる</td>
-                  <td>CloudflareとSupabaseの両方を監視する。無料プランの停止条件と有料プランの費用を予算に照らす</td>
-                </tr>
-                <tr>
-                  <th>独立リリース</th>
-                  <td>DBの配置先はアプリのデプロイ単位と独立して選べる</td>
-                  <td>画面と業務処理の独立リリースは単一Worker案では実現しない。必要性は未決定</td>
-                </tr>
-                <tr>
-                  <th>将来の有料販売</th>
-                  <td>PostgreSQL向けの既存処理を活かせる範囲が広い</td>
-                  <td>有料販売を始める前に通知再送、返金、売上更新の整合性を再検証する</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p class="source-note">
-            Supabase東京の採用は利用者の方針。上表の実装上の利点は既存コードからの見込みであり、応答時間・移行工数・運用費は未測定。
-          </p>
+          <div class="section-head"><div><span class="num">4.3 / TRADE-OFFS</span><h2 id="comparison-title">選定理由・トレードオフ</h2></div></div>
+          <p>理解容易性・保守性・変更容易性を最優先する。機能内で調査・修正・テストを完結させやすいことと、AIによる変更の影響範囲を追えることを採用判断に用いる。新構成が現行構成より優れるかは試作で比較する。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>領域</th><th>技術・方式</th><th>理由と検証事項</th></tr></thead><tbody>
+            <tr><th>構成</th><td>機能別モジュラーモノリス／単一デプロイ</td><td>機能単位の凝集を狙う。境界の維持と変更時の調査範囲を現行と比較する。</td></tr>
+            <tr><th>フレームワーク</th><td>TanStack Start</td><td>ReactのSSR、Server FunctionsとServer Routesを単一Workerで扱う候補。移行工数、SSRとクライアント遷移、認証を検証する。</td></tr>
+            <tr><th>UI</th><td>React・TypeScript・Tailwind CSS</td><td>現行の知識とUI資産を継続利用する。スタイルと画面の移植可能性を確認する。</td></tr>
+            <tr><th>実行・デプロイ</th><td>Cloudflare Workers・Wrangler</td><td>単一デプロイを維持する。カスタム入口でCronを扱い、ビルドと環境変数・bindingを確認する。</td></tr>
+            <tr><th>DB配置</th><td>Supabase PostgreSQL（東京）</td><td>採用方針。新規プロジェクトのPostgreSQLバージョン、<code>uuidv7()</code>、移行・バックアップ・費用を確認する。</td></tr>
+            <tr><th>DB接続・ORM</th><td>Cloudflare Hyperdrive・Prisma 7</td><td>接続方法は候補。<code>nodejs_compat</code>と<code>pg</code>用アダプター、リクエスト単位のクライアント生成、実行時接続とマイグレーション用の直接接続を検証する。行ロックと対話的トランザクションも確認する。</td></tr>
+            <tr><th>認証・検証</th><td>Better Auth・Google OAuth・Zod</td><td>現行方式の継続を基本とする。セッション、OAuth callback、Server FunctionsとServer Routesの入力検証・認可を移行先で確認する。</td></tr>
+            <tr><th>保存・画像</th><td>Cloudflare R2・Cloudflare Images</td><td>現行連携の継続を基本とする。アップロード、配信、非公開ファイルの権限とキャッシュを確認する。</td></tr>
+            <tr><th>決済</th><td>Stripe Checkout・Connect</td><td>現行連携を維持する想定。初回公開の対象外とし、将来の移行時に署名、冪等性、返金・通知再送を検証する。</td></tr>
+            <tr><th>定期処理</th><td>Cloudflare Cron Triggers</td><td>現行方式を継続する想定。単一Workerの<code>scheduled</code>入口から機能別serviceを呼び、再試行と監視を確認する。</td></tr>
+            <tr><th>監視</th><td>OpenTelemetry・New Relic</td><td>New Relicを監視先として採用する方針。Workersのログ・トレースをOpenTelemetry形式（OTLP）で送り、ブラウザも監視する。HTTP・Cron・Webhookの失敗検知、通知、個人情報の除外、収集量と費用を検証する。現行実装への導入は未確認。</td></tr>
+            <tr><th>テスト・CI/CD</th><td>Vitest・Playwright・GitHub Actions</td><td>現行の道具を継続する。機能内の業務テストと投稿から閲覧までの動作確認を移行先で成立させる。</td></tr>
+            <tr><th>API契約</th><td>OpenAPI・Orvalは要否を再評価</td><td>アプリ内のServer Functionsだけなら型付きRPCで足りる可能性がある。外部公開APIやWebhookの契約・クライアント生成、既存のOpenAPI利用箇所を確認して残す範囲を決める。</td></tr>
+          </tbody></table></div>
+          <p class="source-note">HyperdriveはSupabaseのPostgreSQLへ直接接続する経路で、Supabase JavaScriptクライアントを通す方式とは異なる。Hyperdriveは対象となる読み取りクエリを既定でキャッシュするため、公開範囲や更新直後の表示にはキャッシュ無効化または適切な分離を検討する。Prismaの実装手順は使用バージョンで変わるため、現行のPrisma 7で試作する。参照：<a href="https://developers.cloudflare.com/workers/databases/third-party-integrations/supabase/">CloudflareのSupabase接続ガイド</a>、<a href="https://www.prisma.io/docs/guides/v7/deployment/cloudflare-workers">Prisma ORM v7のWorkersガイド</a>、<a href="https://developers.cloudflare.com/hyperdrive/get-started/">Hyperdriveの接続とキャッシュ</a>、<a href="https://supabase.com/docs/guides/database/prisma">SupabaseのPrisma接続ガイド</a>、<a href="https://www.postgresql.org/docs/18/functions-uuid.html">PostgreSQL 18のUUID関数</a>。</p>
+          <p class="source-note">監視の参照：<a href="https://developers.cloudflare.com/observability/export/opentelemetry/">CloudflareのOpenTelemetryエクスポート</a>。Workersのログ・トレースはNew Relicへ送信できる。Workersの基盤メトリクスは同じ経路では送れないため、必要な指標の収集方法を別途確認する。</p>
         </section>
 
         <section id="review" aria-labelledby="review-title">
-          <div class="section-head">
-            <div>
-              <span class="num">4.4 / QUESTIONS</span>
-              <h2 id="review-title">相談事項と検証方法</h2>
-            </div>
-          </div>
+          <div class="section-head"><div><span class="num">4.4 / QUESTIONS</span><h2 id="review-title">相談事項と検証方法</h2></div></div>
           <div class="capability-grid">
-            <div class="card">
-              <h3>単一構成で理解しやすくなるか？</h3>
-              <p>React Routerのroute、機能別モジュール、データアクセスの境界で変更箇所を予測できるか。独立APIが必要になる条件は何か。</p>
-            </div>
-            <div class="card">
-              <h3>Supabase東京への移行をどう進めるか？</h3>
-              <p>PostgreSQLバージョンと<code>uuidv7()</code>を確認したうえで、既存マイグレーションとデータをどう移すか。Workerからの接続と認可をどの段階で検証するか。</p>
-            </div>
-            <div class="card">
-              <h3>何を共通化し、何を分けるか？</h3>
-              <p>公開紹介・出典指定・新規取得・取得済みPDF配信は異なる判断として扱う。</p>
-            </div>
-            <div class="card">
-              <h3>何を初回公開までに作るか？</h3>
-              <p>作品公開を優先し、既存機能の再利用・再実装・延期をどう判断するか。</p>
-            </div>
-            <div class="card">
-              <h3>作品の出典をどう複数扱うか？</h3>
-              <p>主な出典と追加の出典を分ける案は適切か。複数登録を初回公開に含めるか、内部編み図の逆引きや旧データをどう扱うか。</p>
-            </div>
-            <div class="card">
-              <h3>どう安全性を確認するか？</h3>
-              <p>認証・公開HTML・画像保護・決済・復旧の要件を維持し、テストで確認できるか。</p>
-            </div>
+            <div class="card"><h3>変更範囲を局所化できるか？</h3><p>作品の投稿・編集・公開・閲覧を変更するとき、<code>features/projects</code>と入口の少数ファイルを追えば影響を説明できるか。現行構成と所要時間・変更ファイル数を比較する。</p></div>
+            <div class="card"><h3>入口ごとの認可は一致するか？</h3><p>SSR、Server Function、Server Route、一覧・検索で公開範囲を揃えつつ、編集・取得・販売の操作別条件を検証する。</p></div>
+            <div class="card"><h3>DB接続と整合性は成立するか？</h3><p>Supabase東京、Hyperdrive、Prismaの組み合わせ、<code>uuidv7()</code>、マイグレーション、トランザクション、行ロックを確認する。</p></div>
+            <div class="card"><h3>外部入口をどう保つか？</h3><p>PDF配信のRange・取得権・キャッシュ、Stripe Webhookの署名・冪等性、Cronの定期処理を単一Workerで扱えるか確認する。</p></div>
+            <div class="card"><h3>OpenAPI・Orvalはどこに必要か？</h3><p>内部画面用の型付きServer Functionsと、外部APIの契約管理を分けて考える。既存の生成コードと外部利用者を調べてから採否を決める。</p></div>
+            <div class="card"><h3>何を初回公開までに作るか？</h3><p>作品の記録・発見・共有を優先し、有料販売は対象外とする既存方針を維持する。作品の複数出典と無料編み図の扱いは既存要件に沿って決める。</p></div>
           </div>
-          <h3 class="subhead">小さな検証案（未実施）</h3>
-          <p>
-            まずSupabase東京の検証用DBでPostgreSQLバージョン、<code>uuidv7()</code>、Prismaマイグレーションを確認する。次にWorkerからの接続と、無料取得の行ロック・対話的トランザクションを試す。画面構成は作品詳細の公開HTML・metadata・閲覧権限と作品編集のactionを小さく試作し、説明のしやすさを現行構成と比較する。将来のStripe通知再送・返金、認証、PDFのRange配信も移行範囲を確定する前に検証する。
-          </p>
+          <h3 class="subhead">全面移行前の垂直試作（未実施）</h3>
+          <p>作品の投稿・編集・公開・閲覧を、画面からDB・R2までつなぐ。TanStack StartのSSR、Google OAuthを含む認証、操作別認可、機能内のテストの局所性を確認する。公開・非公開の一覧と詳細、キャッシュ、更新直後の表示、画像保存・配信までを同じ試作で検証する。</p>
+          <p>並行してSupabase東京の実バージョンと<code>uuidv7()</code>、Hyperdrive経由のPrisma接続、直接接続を使うマイグレーション、トランザクションと行ロックを試す。Hyperdriveの読み取りキャッシュも含め、公開範囲の変更が直後の一覧・詳細・検索に反映されることを確認する。公開前にPDF配信、Cron、Stripe Webhookの入口も最小構成で確認し、現行構成と理解容易性・変更容易性・運用負荷を比較してから全面移行を判断する。</p>
+        </section>
+
+        <div class="part-head" id="part-release">
+          <span class="part-name">第5部：リリース計画</span>
+          <p>作品の記録・発見・共有を初回公開につなげるために</p>
+        </div>
+
+        <section id="release-roadmap" aria-labelledby="release-roadmap-title">
+          <div class="section-head"><div><span class="num">5.1 / ROADMAP</span><h2 id="release-roadmap-title">公開までのロードマップ</h2></div></div>
+          <p>ゴールはアーキテクチャの再設計ではなく、作品を記録・発見・共有できるサービスの公開。P0は最初に解決する事項、P1は初回公開までに必要な事項、P2は公開後の事項とする。日付や工数は検証結果が出るまで置かない。</p>
+          <figure>
+            <figcaption>初回公開までの流れ</figcaption>
+            <p class="fig-note">4と5はP0の移行判断後に並行できる。6は双方の成果を使って確認する。</p>
+            <div class="flow">
+              <div class="node"><strong>1 / P0</strong>初回公開範囲の確定</div>
+              <div class="arrow" aria-hidden="true">↓</div>
+              <div class="node"><strong>2 / P0</strong>新アーキテクチャの技術検証</div>
+              <div class="arrow" aria-hidden="true">↓</div>
+              <div class="node"><strong>3 / P0</strong>設計ルールの確定・移行判断</div>
+              <div class="arrow" aria-hidden="true">↓</div>
+              <div class="release-fork">
+                <div class="node"><strong>4 / P1</strong>公開対象機能の移行</div>
+                <div class="node"><strong>5 / P1</strong>本番環境・運用の整備</div>
+              </div>
+              <div class="arrow" aria-hidden="true">↓</div>
+              <div class="node"><strong>6 / P1</strong>品質確認・ユーザーテスト</div>
+              <div class="arrow" aria-hidden="true">↓</div>
+              <div class="node strong"><strong>7 / ゴール</strong>初回リリース：作品の記録・発見・共有</div>
+              <div class="arrow" aria-hidden="true">↓</div>
+              <div class="node warm"><strong>8 / P2</strong>有料販売・機能拡張</div>
+            </div>
+          </figure>
+          <div class="matrix-wrap" style="margin-top: 16px"><table class="tradeoff matrix"><thead><tr><th>フェーズ</th><th>作業内容</th><th>優先度</th><th>次へ進むための成果</th></tr></thead><tbody>
+                  <tr><th>1</th><td>初回公開範囲の確定</td><td>P0</td><td>作品の記録・発見・共有の必須体験と公開判定を確定</td></tr>
+                  <tr><th>2</th><td>新アーキテクチャの技術検証</td><td>P0</td><td>検証用アプリでWorker・DB・SSR・認可を試す</td></tr>
+                  <tr><th>3</th><td>設計ルールの確定・移行判断</td><td>P0</td><td>全面移行・部分移行・構成再検討を選ぶ</td></tr>
+                  <tr><th>4</th><td>公開対象機能の移行</td><td>P1</td><td>選んだ構成で必須機能を実装・再利用・確認</td></tr>
+                  <tr><th>5</th><td>本番環境・運用の整備</td><td>P1</td><td>デプロイ・監視・通知・復旧を整える</td></tr>
+                  <tr><th>6</th><td>品質確認・ユーザーテスト</td><td>P1</td><td>保護と主要導線を検証し重大な不具合を解消</td></tr>
+                  <tr><th>7</th><td>初回リリース</td><td>ゴール</td><td>公開判定を満たして作品の共有を開始</td></tr>
+                  <tr><th>8</th><td>有料販売・機能拡張</td><td>P2</td><td>利用状況を踏まえて販売や追加機能を進める</td></tr>
+          </tbody></table></div>
+          <p class="source-note">P0-02のWorker起動とP0-03のDB互換性調査は、P0-01の範囲整理と並行して開始できる。P1の規約・問い合わせ準備も機能開発と並行できる。全面移行を選ばなかった場合、フェーズ4は既存実装の再利用・部分移行を含め、公開条件を満たす方法に読み替える。</p>
+        </section>
+
+        <section id="release-work" aria-labelledby="release-work-title">
+          <div class="section-head"><div><span class="num">5.2 / WORK ITEMS</span><h2 id="release-work-title">優先順位と作業管理</h2></div></div>
+          <p>作業IDを依存関係の参照に使う。状態は本資料で確認できる範囲の初期値であり、現行構成に同種の機能があっても新構成での確認済みとはしない。実施時に「検証中」「確認済み」へ更新する。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix release-work"><thead><tr><th>作業ID</th><th>優先度</th><th>作業内容</th><th>成果物</th><th>完了条件</th><th>依存関係</th><th>状態</th></tr></thead><tbody>
+                <tr><td>P0-01</td><td>P0</td><td>初回公開範囲と完了条件を確定</td><td>必須・任意・対象外の一覧</td><td>作品公開・URL共有・未ログイン閲覧を必須、無料編み図を任意、有料販売を対象外として判定項目を記録</td><td>なし</td><td>未着手</td></tr>
+                <tr><td>P0-02</td><td>P0</td><td>TanStack Start on Workersを検証</td><td>検証用アプリの起動・デプロイ記録</td><td>SSR、Server Functions、Server RoutesがWorker上で動き、直接アクセスと画面遷移を確認</td><td>なし（P0-01と並行可）</td><td>未着手</td></tr>
+                <tr><td>P0-03</td><td>P0</td><td>Supabase東京と既存スキーマを検証</td><td>DB互換性・移行差分の記録</td><td>東京DBのPostgreSQL版、uuidv7()の可否、既存マイグレーションの適用結果を記録</td><td>なし（P0-02と並行可）</td><td>未着手</td></tr>
+                <tr><td>P0-04</td><td>P0</td><td>Hyperdrive・Prismaを検証</td><td>接続・整合性の試験結果</td><td>Workerから接続し、トランザクション・行ロック・公開範囲変更後の読み取りを確認</td><td>P0-03</td><td>未着手</td></tr>
+                <tr><td>P0-05</td><td>P0</td><td>作品の登録・編集・公開・閲覧を垂直試作</td><td>新アーキテクチャの検証用アプリ</td><td>認可・SSR・DB接続を通し、開発者が処理の流れと変更箇所を説明できる</td><td>P0-01、P0-02、P0-04</td><td>未着手</td></tr>
+                <tr><td>P0-06</td><td>P0</td><td>機能別モジュールの設計ルールを確定</td><td>責務・依存関係・テスト配置の短い規約</td><td>画面・入口・業務処理・データアクセスの境界と機能間依存を試作コードで説明できる</td><td>P0-05</td><td>未着手</td></tr>
+                <tr><td>P0-07</td><td>P0</td><td>新構成への移行可否を判断</td><td>全面・部分・再検討の判断記録</td><td>現行構成との理解・変更容易性と検証結果を比較し、採用範囲と保留事項を記録</td><td>P0-05、P0-06</td><td>未着手</td></tr>
+                <tr><td>P1-F01</td><td>P1</td><td>Better Auth・Google OAuth、プロフィール・退会を整備</td><td>認証・アカウント導線</td><td>登録・ログイン・プロフィール編集・退会の必要な操作が選定構成で動き、権限を確認</td><td>P0-07</td><td>未着手</td></tr>
+                <tr><td>P1-F02</td><td>P1</td><td>作品の投稿・編集・削除・公開範囲を整備</td><td>作品の管理機能</td><td>所有者だけが変更でき、公開・非公開の切替と削除結果が画面とDBに一致</td><td>P1-F01</td><td>未着手</td></tr>
+                <tr><td>P1-F03</td><td>P1</td><td>画像アップロードとR2連携を整備</td><td>画像保存・配信経路</td><td>投稿画像を保存・表示でき、許可しない参照と不要ファイルの扱いを確認</td><td>P1-F02</td><td>未着手</td></tr>
+                <tr><td>P1-F04</td><td>P1</td><td>作品一覧・検索・詳細・URL共有を整備</td><td>発見・共有の画面</td><td>公開作品を未ログインで探して共有URLから閲覧でき、非公開作品は露出しない</td><td>P1-F02、P1-F03</td><td>未着手</td></tr>
+                <tr><td>P1-F05</td><td>P1</td><td>編み図の出典情報を管理</td><td>作品に紐づく出典表示</td><td>出典を登録・編集・表示でき、公開作品の閲覧者が制作情報と出典を確認できる</td><td>P0-01、P1-F02</td><td>未着手</td></tr>
+                <tr><td>P1-F06</td><td>P1</td><td>通報・ブロック・最低限の運営管理を整備</td><td>安全性と対応の導線</td><td>通報の受付、必要な表示制御、管理者限定の対応操作を確認</td><td>P1-F01、P1-F02</td><td>未着手</td></tr>
+                <tr><td>P1-O01</td><td>P1</td><td>本番Worker・DB・R2・Secretsを分離</td><td>本番環境設定</td><td>本番と検証環境の接続先・保存先・Secretsが分かれ、設定一覧を確認</td><td>P0-07</td><td>未着手</td></tr>
+                <tr><td>P1-O02</td><td>P1</td><td>CI・デプロイ・DB移行・ロールバックを整備</td><td>GitHub Actions・Wrangler手順書</td><td>ビルド、移行とアプリ版の互換性確認、デプロイ、切戻しを検証環境で通す</td><td>P1-O01</td><td>未着手</td></tr>
+                <tr><td>P1-O03</td><td>P1</td><td>DB・R2のバックアップと復元を検証</td><td>バックアップ・復元手順書</td><td>両方の復元を検証環境で実行し、復元対象と所要手順を記録</td><td>P1-O01</td><td>未着手</td></tr>
+                <tr><td>P1-O04</td><td>P1</td><td>New Relicのブラウザ監視を導入</td><td>ブラウザ監視画面</td><td>本番相当の画面表示・遷移・JavaScriptエラーを確認し、送信情報を点検</td><td>P1-O01、P1-F04</td><td>未着手</td></tr>
+                <tr><td>P1-O05</td><td>P1</td><td>Workerログ・トレースをOpenTelemetry経由で転送</td><td>New RelicのWorker監視画面</td><td>HTTP・Cron・Webhookの代表イベントがNew Relicで確認でき、機密情報を送らない</td><td>P1-O01、P1-O02</td><td>未着手</td></tr>
+                <tr><td>P1-O06</td><td>P1</td><td>死活監視・障害通知・対応手順を整備</td><td>アラート設定・障害対応手順書</td><td>停止や代表的な失敗を検知して通知でき、個人運用での初動と連絡先を記載</td><td>P1-O04、P1-O05</td><td>未着手</td></tr>
+                <tr><td>P1-Q01</td><td>P1</td><td>認証・認可・漏洩・主要E2Eを検証</td><td>テスト結果と不具合一覧</td><td>投稿から共有まで通し、非公開データを遮断し、有料販売経路が無効と確認</td><td>P1-F01〜P1-F06、P1-O01</td><td>未着手</td></tr>
+                <tr><td>P1-Q02</td><td>P1</td><td>規約・プライバシー・問い合わせを確認</td><td>公開文面と問い合わせ窓口</td><td>公開画面から確認でき、連絡を受け取れることを確認</td><td>P0-01（機能整備と並行可）</td><td>未着手</td></tr>
+                <tr><td>P1-Q03</td><td>P1</td><td>少人数のクローズドテストと修正</td><td>利用結果・修正記録</td><td>主要導線を実利用で確認し、公開を妨げる重大な不具合を解消</td><td>P1-Q01、P1-Q02、P1-O06</td><td>未着手</td></tr>
+                <tr><td>P1-Q04</td><td>P1</td><td>初回公開の可否を判断</td><td>公開判定記録</td><td>第5部の公開基準を全て確認し、残課題と対応責任を記録</td><td>P1-Q03、P1-O02、P1-O03</td><td>未着手</td></tr>
+                <tr><td>P1-R01</td><td>P1</td><td>初回リリース</td><td>公開済みサービス・確認記録</td><td>本番で作品の登録・公開・共有と未ログイン閲覧を再確認</td><td>P1-Q04</td><td>未着手</td></tr>
+                <tr><td>P2-01</td><td>P2</td><td>有料編み図販売・Stripe Connectを再検証</td><td>販売試作・整合性試験</td><td>注文・取得権・売上の整合性と決済通知の再送を確認</td><td>P1-R01</td><td>未着手</td></tr>
+                <tr><td>P2-02</td><td>P2</td><td>返金・売上受取申請を整備</td><td>返金・受取の手順と機能</td><td>返金と受取申請の権限・残高・履歴の整合性を確認</td><td>P2-01</td><td>未着手</td></tr>
+                <tr><td>P2-03</td><td>P2</td><td>レビュー・通知・性能改善を検討</td><td>利用状況に基づく改善案</td><td>実際の利用傾向を確認し、実施する機能と性能課題を選定</td><td>P1-R01</td><td>未着手</td></tr>
+          </tbody></table></div>
+          <p class="source-note">P1-F01〜P1-F06は公開に必要な範囲を示す。無料編み図の配布は初回公開で提供可能だが、P1-R01の必須条件には含めない。有料販売はP2とし、初回公開時には経路を無効にする。24時間のオンコールや完全自動復旧は個人運用の初回公開条件にしない。</p>
+        </section>
+
+        <section id="release-prototype" aria-labelledby="release-prototype-title">
+          <div class="section-head"><div><span class="num">5.3 / FIRST DELIVERABLE</span><h2 id="release-prototype-title">最初の成果物：検証用アプリ</h2></div></div>
+          <p>最初に形にする成果物は、TanStack Start・Cloudflare Workers・Supabase東京・Hyperdrive・Prismaを使った小規模な検証用アプリ。作品の登録・編集・公開・閲覧を画面からDBまで通す。検証環境での成果であり、本番移行の完了とは扱わない。</p>
+          <div class="capability-grid">
+            <div class="card"><h3>実行</h3><p>Cloudflare Workersに配置し、SSRとブラウザ内の画面遷移の両方で作品を閲覧できる。</p></div>
+            <div class="card"><h3>責務と理解</h3><p>画面・業務処理・データアクセスが分かれ、開発者自身が処理の流れと変更箇所を説明できる。</p></div>
+            <div class="card"><h3>安全性</h3><p>所有者の変更権限、公開・非公開の閲覧権限、認証の入口を試せる。</p></div>
+            <div class="card"><h3>接続と整合性</h3><p>DB接続、トランザクション、公開直後の表示とキャッシュを確認できる。</p></div>
+          </div>
+          <p>試作結果を現行構成と比較し、全面移行、部分移行、構成再検討のいずれかを記録してから公開対象機能を進める。試作の完成だけではリリース判定にしない。</p>
+        </section>
+
+        <section id="release-gate" aria-labelledby="release-gate-title">
+          <div class="section-head"><div><span class="num">5.4 / RELEASE GATE</span><h2 id="release-gate-title">初回公開の判断基準</h2></div></div>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>確認項目</th><th>公開可能と判断する状態</th></tr></thead><tbody>
+            <tr><th>記録・共有</th><td>会員が作品を登録・公開し、URLを共有できる。</td></tr>
+            <tr><th>発見・出典</th><td>未ログインユーザーが公開作品を探し、制作情報と編み図の出典を閲覧できる。</td></tr>
+            <tr><th>保護</th><td>非公開情報への不正アクセスを防ぎ、公開範囲の変更が一覧・詳細・検索へ反映される。</td></tr>
+            <tr><th>販売の停止</th><td>有料販売、購入、決済、売上管理の経路が初回公開では無効である。</td></tr>
+            <tr><th>運用</th><td>New Relicのブラウザ監視、OpenTelemetry経由のWorkerログ・トレース、死活監視と障害通知、DB・R2のバックアップと復元手順を確認できる。</td></tr>
+            <tr><th>品質</th><td>少人数のクローズドテストを終え、公開を妨げる重大な不具合が残っていない。</td></tr>
+          </tbody></table></div>
+          <p class="source-note">監視方針はNew Relic。<a href="https://docs.newrelic.com/docs/browser/browser-monitoring/installation/install-browser-monitoring-agent/">ブラウザ監視の導入</a>と<a href="https://developers.cloudflare.com/workers/observability/opentelemetry-export/">WorkersのOpenTelemetryエクスポート</a>は別経路として検証する。Workers基盤メトリクスはこのOpenTelemetry経路では送れないため、死活監視の方法を別途決める。いずれも現時点で導入済みとは扱わない。</p>
         </section>
 
         <section id="appendix" aria-labelledby="appendix-title">
