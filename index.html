@@ -937,6 +937,17 @@
       .release-work td:first-child { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
       .release-work td:last-child { white-space: nowrap; }
       .release-fork { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .design-code {
+        margin: 15px 0;
+        padding: 18px;
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #f3f8f3;
+        font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      .design-code code { font: inherit; }
+      .design-table { min-width: 800px; }
       .evidence {
         border-left: 4px solid var(--clay);
       }
@@ -1460,6 +1471,13 @@
                     <li><a href="#release-work">優先順位と作業管理</a></li>
                     <li><a href="#release-prototype">最初の成果物</a></li>
                     <li><a href="#release-gate">初回公開の判断基準</a></li>
+                  </ul></li>
+                  <li><a href="#part-detail">第6部 詳細設計・実装方針</a><ul>
+                    <li><a href="#detail-authz">認可処理の設計</a></li>
+                    <li><a href="#detail-files">ファイル管理と冪等性</a></li>
+                    <li><a href="#detail-transactions">モジュール連携とトランザクション</a></li>
+                    <li><a href="#detail-errors">エラー・再試行・復旧</a></li>
+                    <li><a href="#detail-validation">配置と検証計画</a></li>
                   </ul></li>
                   <li class="appendix-link"><a href="#appendix">補足・出典</a></li>
                 </ul>
@@ -2763,12 +2781,12 @@
                 <tr><td>P0-02</td><td>P0</td><td>TanStack Start on Workersを検証</td><td>検証用アプリの起動・デプロイ記録</td><td>SSR、Server Functions、Server RoutesがWorker上で動き、直接アクセスと画面遷移を確認</td><td>なし（P0-01と並行可）</td><td>未着手</td></tr>
                 <tr><td>P0-03</td><td>P0</td><td>Supabase東京と既存スキーマを検証</td><td>DB互換性・移行差分の記録</td><td>東京DBのPostgreSQL版、uuidv7()の可否、既存マイグレーションの適用結果を記録</td><td>なし（P0-02と並行可）</td><td>未着手</td></tr>
                 <tr><td>P0-04</td><td>P0</td><td>Hyperdrive・Prismaを検証</td><td>接続・整合性の試験結果</td><td>Workerから接続し、トランザクション・行ロック・公開範囲変更後の読み取りを確認</td><td>P0-03</td><td>未着手</td></tr>
-                <tr><td>P0-05</td><td>P0</td><td>作品の登録・編集・公開・閲覧を垂直試作</td><td>新アーキテクチャの検証用アプリ</td><td>認可・SSR・DB接続を通し、開発者が処理の流れと変更箇所を説明できる</td><td>P0-01、P0-02、P0-04</td><td>未着手</td></tr>
+                <tr><td>P0-05</td><td>P0</td><td>作品の登録・編集・公開・閲覧を垂直試作</td><td>新アーキテクチャの検証用アプリ</td><td>認可・SSR・DB接続に加え、同一キーの再送と二重登録防止を試し、開発者が処理と変更箇所を説明できる</td><td>P0-01、P0-02、P0-04</td><td>未着手</td></tr>
                 <tr><td>P0-06</td><td>P0</td><td>機能別モジュールの設計ルールを確定</td><td>責務・依存関係・テスト配置の短い規約</td><td>画面・入口・業務処理・データアクセスの境界と機能間依存を試作コードで説明できる</td><td>P0-05</td><td>未着手</td></tr>
                 <tr><td>P0-07</td><td>P0</td><td>新構成への移行可否を判断</td><td>全面・部分・再検討の判断記録</td><td>現行構成との理解・変更容易性と検証結果を比較し、採用範囲と保留事項を記録</td><td>P0-05、P0-06</td><td>未着手</td></tr>
                 <tr><td>P1-F01</td><td>P1</td><td>Better Auth・Google OAuth、プロフィール・退会を整備</td><td>認証・アカウント導線</td><td>登録・ログイン・プロフィール編集・退会の必要な操作が選定構成で動き、権限を確認</td><td>P0-07</td><td>未着手</td></tr>
                 <tr><td>P1-F02</td><td>P1</td><td>作品の投稿・編集・削除・公開範囲を整備</td><td>作品の管理機能</td><td>所有者だけが変更でき、公開・非公開の切替と削除結果が画面とDBに一致</td><td>P1-F01</td><td>未着手</td></tr>
-                <tr><td>P1-F03</td><td>P1</td><td>画像アップロードとR2連携を整備</td><td>画像保存・配信経路</td><td>投稿画像を保存・表示でき、許可しない参照と不要ファイルの扱いを確認</td><td>P1-F02</td><td>未着手</td></tr>
+                <tr><td>P1-F03</td><td>P1</td><td>画像アップロードとR2連携を整備</td><td>画像保存・配信経路</td><td>投稿画像を保存・表示でき、非公開画像の直接参照防止、削除待ちの再紐づけ禁止、R2部分失敗と期限切れ回収を確認</td><td>P1-F02</td><td>未着手</td></tr>
                 <tr><td>P1-F04</td><td>P1</td><td>作品一覧・検索・詳細・URL共有を整備</td><td>発見・共有の画面</td><td>公開作品を未ログインで探して共有URLから閲覧でき、非公開作品は露出しない</td><td>P1-F02、P1-F03</td><td>未着手</td></tr>
                 <tr><td>P1-F05</td><td>P1</td><td>編み図の出典情報を管理</td><td>作品に紐づく出典表示</td><td>出典を登録・編集・表示でき、公開作品の閲覧者が制作情報と出典を確認できる</td><td>P0-01、P1-F02</td><td>未着手</td></tr>
                 <tr><td>P1-F06</td><td>P1</td><td>通報・ブロック・最低限の運営管理を整備</td><td>安全性と対応の導線</td><td>通報の受付、必要な表示制御、管理者限定の対応操作を確認</td><td>P1-F01、P1-F02</td><td>未着手</td></tr>
@@ -2778,7 +2796,7 @@
                 <tr><td>P1-O04</td><td>P1</td><td>New Relicのブラウザ監視を導入</td><td>ブラウザ監視画面</td><td>本番相当の画面表示・遷移・JavaScriptエラーを確認し、送信情報を点検</td><td>P1-O01、P1-F04</td><td>未着手</td></tr>
                 <tr><td>P1-O05</td><td>P1</td><td>Workerログ・トレースをOpenTelemetry経由で転送</td><td>New RelicのWorker監視画面</td><td>HTTP・Cron・Webhookの代表イベントがNew Relicで確認でき、機密情報を送らない</td><td>P1-O01、P1-O02</td><td>未着手</td></tr>
                 <tr><td>P1-O06</td><td>P1</td><td>死活監視・障害通知・対応手順を整備</td><td>アラート設定・障害対応手順書</td><td>停止や代表的な失敗を検知して通知でき、個人運用での初動と連絡先を記載</td><td>P1-O04、P1-O05</td><td>未着手</td></tr>
-                <tr><td>P1-Q01</td><td>P1</td><td>認証・認可・漏洩・主要E2Eを検証</td><td>テスト結果と不具合一覧</td><td>投稿から共有まで通し、非公開データを遮断し、有料販売経路が無効と確認</td><td>P1-F01〜P1-F06、P1-O01</td><td>未着手</td></tr>
+                <tr><td>P1-Q01</td><td>P1</td><td>認証・認可・漏洩・主要E2Eを検証</td><td>テスト結果と不具合一覧</td><td>投稿から共有まで通し、非公開Patternの情報・PDF・画像を保護し、コミット結果不明と再試行上限、有料販売経路の無効を確認</td><td>P1-F01〜P1-F06、P1-O01</td><td>未着手</td></tr>
                 <tr><td>P1-Q02</td><td>P1</td><td>規約・プライバシー・問い合わせを確認</td><td>公開文面と問い合わせ窓口</td><td>公開画面から確認でき、連絡を受け取れることを確認</td><td>P0-01（機能整備と並行可）</td><td>未着手</td></tr>
                 <tr><td>P1-Q03</td><td>P1</td><td>少人数のクローズドテストと修正</td><td>利用結果・修正記録</td><td>主要導線を実利用で確認し、公開を妨げる重大な不具合を解消</td><td>P1-Q01、P1-Q02、P1-O06</td><td>未着手</td></tr>
                 <tr><td>P1-Q04</td><td>P1</td><td>初回公開の可否を判断</td><td>公開判定記録</td><td>第5部の公開基準を全て確認し、残課題と対応責任を記録</td><td>P1-Q03、P1-O02、P1-O03</td><td>未着手</td></tr>
@@ -2813,6 +2831,267 @@
             <tr><th>品質</th><td>少人数のクローズドテストを終え、公開を妨げる重大な不具合が残っていない。</td></tr>
           </tbody></table></div>
           <p class="source-note">監視方針はNew Relic。<a href="https://docs.newrelic.com/docs/browser/browser-monitoring/installation/install-browser-monitoring-agent/">ブラウザ監視の導入</a>と<a href="https://developers.cloudflare.com/workers/observability/opentelemetry-export/">WorkersのOpenTelemetryエクスポート</a>は別経路として検証する。Workers基盤メトリクスはこのOpenTelemetry経路では送れないため、死活監視の方法を別途決める。いずれも現時点で導入済みとは扱わない。</p>
+        </section>
+
+        <div class="part-head" id="part-detail">
+          <span class="part-name">第6部：詳細設計・実装方針</span>
+          <p>公開に必要な判断と失敗時の扱いを、機能の中で追えるようにする</p>
+        </div>
+
+        <section id="detail-authz" aria-labelledby="detail-authz-title">
+          <div class="section-head"><div><span class="num">6.1 / AUTHORIZATION</span><h2 id="detail-authz-title">認可処理の設計</h2></div></div>
+          <p>認証は<code>infrastructure/auth</code>でBetter Authのセッションを確認する。認可は各機能のPolicyで操作ごとに判断する。クライアントが送ったユーザーIDは本人確認に使わず、セッションのIDからDB上のロールと退会状態を読み直してActorを作る。画面の表示制御は案内のためのもので、Server Functions、Server Routes、SSRのデータ取得では必ずサーバー側で判定する。</p>
+          <div class="example"><p><strong>現行実装：</strong><code>lib/auth/current-user.ts</code>はBetter AuthのセッションからUserを再取得し、<code>ACTIVE</code>を確認する。一方、作品の一覧・詳細・更新の条件は画面とAPIに分かれ、<code>app/api/projects/[id]/route.ts</code>の詳細応答は関連Patternの<code>id</code>と<code>title</code>を選択している。公開作品に非公開Patternが紐づく場合、画面でリンクを隠してもAPI応答に情報が残り得るため、新構成では公開用の出力項目をPolicyを通した投影に限定する。</p></div>
+          <h3 class="subhead">Actor、Policy、入口の例（設計例・未実装）</h3>
+          <pre class="design-code"><code>type Actor =
+  | { kind: &#x27;guest&#x27; }
+  | { kind: &#x27;user&#x27;; userId: string; role: &#x27;USER&#x27; | &#x27;ADMIN&#x27;;
+      accountStatus: &#x27;ACTIVE&#x27; | &#x27;DELETION_PENDING&#x27; | &#x27;DELETED&#x27; };
+
+// infrastructure/auth/actor.server.ts（省略例）
+async function getActor(): Promise&lt;Actor&gt; {
+  const session = await auth.api.getSession({ headers: getRequestHeaders() });
+  if (!session?.user.id) return { kind: &#x27;guest&#x27; };
+  const user = await dbFresh.user.findUnique({
+    where: { id: session.user.id },
+    select: { id: true, role: true, accountStatus: true },
+  });
+  return user ? { kind: &#x27;user&#x27;, userId: user.id,
+    role: user.role, accountStatus: user.accountStatus } : { kind: &#x27;guest&#x27; };
+}
+
+// features/projects/policy.server.ts
+function projectVisibleWhere(actor: Actor, blockedIds: string[]): Prisma.ProjectWhereInput {
+  const publicWhere: Prisma.ProjectWhereInput = {
+    published: true, isHidden: false,
+    author: { is: { accountStatus: &#x27;ACTIVE&#x27; } },
+    authorId: { notIn: blockedIds },
+  };
+  if (actor.kind !== &#x27;user&#x27; || actor.accountStatus !== &#x27;ACTIVE&#x27;) return publicWhere;
+  return { OR: [publicWhere, { authorId: actor.userId }] };
+}
+
+// repository.server.ts：内部selectにはpatternIdを含めてよい
+async function findVisibleProject(actor: Actor, id: string, blockedIds: string[]) {
+  return dbFresh.project.findFirst({
+    where: { AND: [{ id }, projectVisibleWhere(actor, blockedIds)] },
+    select: projectInternalSelect,
+  });
+}
+// service.server.ts：公開DTOには許可済みの項目だけを列挙
+async function getProjectDetail(actor: Actor, id: string) {
+  const blockedIds = await getBlockedAuthorIds(actor);
+  const row = await findVisibleProject(actor, id, blockedIds);
+  if (!row) throw new NotFoundError();
+  const source = row.patternId
+    ? await patterns.findVisibleSource(actor, row.patternId) : null;
+  return { id: row.id, title: row.title,
+    pattern: source ? { id: source.id, title: source.title } : null };
+}
+// server-functions.ts：loaderからもこの入口を呼ぶ
+export const getProject = createServerFn({ method: &#x27;GET&#x27; })
+  .validator(projectIdSchema)
+  .handler(async ({ data }) =&gt; getProjectDetail(await getActor(), data.id));</code></pre>
+          <p><code>projectVisibleWhere</code>は一覧・検索・詳細で再利用し、<code>id</code>などの対象条件と<code>AND</code>で合成する。更新・削除は事前の画面表示判定だけに頼らず、<code>updateMany</code>・<code>deleteMany</code>等のDB操作にも<code>authorId</code>と状態条件を含め、件数が0なら競合または権限変更として扱う。管理者による非表示確認は公開閲覧とは別の操作としてPolicyを定義する。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix design-table"><thead><tr><th>対象・操作</th><th>未ログイン</th><th>本人・作者</th><th>取得者・他会員</th><th>運営</th></tr></thead><tbody>
+            <tr><th>Project：公開閲覧</th><td>公開・非表示でない作品のみ</td><td>自作の下書きも可。退会中は不可</td><td>公開作品のみ。ブロック関係を反映</td><td>公開経路は同じ。非表示の調査は専用操作</td></tr>
+            <tr><th>Project：編集・削除</th><td>不可</td><td>ACTIVEの所有者のみ。DB更新条件にも所有権を含める</td><td>不可</td><td>通常の編集権なし。運営操作を分離</td></tr>
+            <tr><th>Pattern：紹介・詳細</th><td>公開かつ非表示でない編み図のみ</td><td>自作の下書きは専用画面で可</td><td>公開状態とブロック等を確認</td><td>調査は専用操作。公開経路の例外にしない</td></tr>
+            <tr><th>PDF：閲覧・配信</th><td>不可</td><td>ACTIVE作者は可。ただし運営停止・非表示は不可</td><td>ACTIVEなPatternPurchaseの取得者のみ。無料も取得権が必要</td><td>管理者ロールだけでは不可</td></tr>
+            <tr><th>PatternPurchase：取得権・履歴</th><td>不可</td><td>取得者本人の履歴を閲覧。権利の付与・失効は専用処理</td><td>他人の履歴は不可</td><td>調査・失効は監査付きの専用操作</td></tr>
+            <tr><th>SellerEarning：売上閲覧・受取</th><td>不可</td><td>ACTIVE販売者が自分の売上のみ閲覧。受取は状態・資格を別判定</td><td>他人の売上は不可</td><td>照会・停止は監査付きの専用操作</td></tr>
+          </tbody></table></div>
+          <p class="source-note">上表は操作別の案。公開状態、所有権、<code>PatternPurchase.status=ACTIVE</code>、Userの<code>accountStatus</code>、<code>isHidden</code>/<code>hiddenReason</code>、管理者権限は別の条件として扱う。販売・売上の操作は初回公開で無効にし、P2で再検証する。現行のPDF仕様は運営停止時の作者・取得者遮断と、管理者だけでは閲覧不可を定めている。</p>
+          <h3 class="subhead">公開作品と非公開編み図の境界</h3>
+          <p><code>Project.patternId</code>はサーバー内部の参照として保持できるが、公開作品のDTO・SSR HTML・Server Functionの結果・検索インデックスへ無条件に含めない。関連Patternがその閲覧者に公開可能なときだけ、明示的な公開用<code>{ id, title, href }</code>を組み立てる。非公開・運営非表示なら関連Patternの有無も含めて返さず、PDF key・URLはどの公開DTOにも載せない。外部出典は別の<code>ProjectExternalLink</code>として、表示許可を確認する。</p>
+          <p>セッション・権限・取得権・非公開データはキャッシュ無効のHyperdrive接続で読み、SSR・Server Function・Server Routeの本人依存応答は<code>Cache-Control: no-store</code>を基本とする。公開ページでも閲覧者ごとに結果が変わるなら共有キャッシュへ載せない。R2のPDF bucketは直接公開しない。現行の公開画像bucketではURLを知る人のアクセスを止められないため、下書き画像や非公開作品を保護するなら非公開bucketと認可付き配信、または公開時だけ別配置する方法を試作で決める。公開済みURLとCDNキャッシュを後から完全に取り消せるとは扱わない。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>認可テスト</th><th>期待する結果</th></tr></thead><tbody>
+            <tr><th>未ログイン・別会員・所有者</th><td>下書き作品は所有者のみ。検索と詳細の結果が一致する。</td></tr>
+            <tr><th>公開Project＋非公開Pattern</th><td>第三者のSSR・API・検索結果にPatternのID・タイトル・PDF key/URLが現れない。</td></tr>
+            <tr><th>退会申請・運営非表示・ブロック</th><td>各状態変更後に公開経路と管理経路を再判定し、意図した閲覧だけを許す。</td></tr>
+            <tr><th>更新・削除の競合</th><td>事前照会後に所有者や状態が変わっても、DB更新件数0で変更を止める。</td></tr>
+            <tr><th>取得権・キャッシュ・R2</th><td>権利失効後にPDFを取得できず、キャッシュやR2直接URLでも迂回できない。</td></tr>
+          </tbody></table></div>
+          <p class="source-note">参照：<a href="https://better-auth.com/docs/integrations/tanstack">Better AuthのTanStack Start統合</a>、<a href="https://tanstack.com/start/latest/docs/framework/react/guide/server-functions">TanStack StartのServer Functions</a>、<a href="https://developers.cloudflare.com/hyperdrive/concepts/query-caching/">Hyperdriveのクエリキャッシュ</a>。</p>
+        </section>
+
+        <section id="detail-files" aria-labelledby="detail-files-title">
+          <div class="section-head"><div><span class="num">6.2 / FILES &amp; IDEMPOTENCY</span><h2 id="detail-files-title">ファイル管理と冪等性の設計</h2></div></div>
+          <p>UploadはR2上のファイルの所有権とライフサイクル、IdempotencyRecordは同一操作の重複防止を担う。保存期間も異なるため統合しない。新しいテーブルを増やす前に既存の<code>UploadAsset</code>を拡張できるか調べる。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>現行モデル</th><th>確認できた役割</th><th>新構成での扱い</th></tr></thead><tbody>
+            <tr><th>UploadAsset</th><td><code>key</code>主キー、所有者、IMAGE/PATTERN_PDF種別、作成日時を保持。アップロード前に予約する。</td><td>論理上のUploadに相当。状態・期限・ファイル情報・紐づけ先の追加を検討する。</td></tr>
+            <tr><th>R2DeletionTask</th><td>削除対象keyと試行回数・次回実行時刻を保持。Cronで再試行する。</td><td>DELETE_PENDINGの物理削除を担う既存仕組みとして再利用する。</td></tr>
+            <tr><th>IdempotencyRecord</th><td>汎用モデルは現行スキーマで確認できない。Stripeの個別キーは存在する。</td><td>作品登録などのアプリ内操作向けに追加を検討する。Stripe側の冪等性とは目的を分ける。</td></tr>
+          </tbody></table></div>
+          <h3 class="subhead">Prismaスキーマ差分の例（未適用）</h3>
+          <pre class="design-code"><code>// 既存UploadAssetを拡張する案。User.uploadAssetsは既存、
+// Project.uploadsとUser.idempotencyRecordsは追加する場合に定義する。
+enum UploadAssetState {
+  UPLOADING
+  READY
+  ATTACHED
+  DELETE_PENDING
+  DELETED
+}
+model UploadAsset {
+  key               String @id @db.VarChar(512) // 既存のR2代表key
+  ownerUserId       String @db.Uuid
+  ownerUser         User   @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  kind              UploadAssetKind             // 既存: IMAGE / PATTERN_PDF
+  state             UploadAssetState @default(UPLOADING)
+  contentType       String? @db.VarChar(100)
+  sizeBytes         Int?
+  thumbnailKey      String? @db.VarChar(512)
+  attachedProjectId String? @db.Uuid            // 1作品専有とする場合だけ
+  attachedProject   Project? @relation(fields: [attachedProjectId], references: [id])
+  expiresAt         DateTime?
+  attachedAt        DateTime?
+  deletedAt         DateTime?
+  createdAt         DateTime @default(now())
+  @@index([state, expiresAt])
+  @@index([attachedProjectId])
+}
+model IdempotencyRecord {
+  id              String @id @default(dbgenerated(&quot;uuidv7()&quot;)) @db.Uuid
+  userId          String @db.Uuid
+  user            User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  operation       String @db.VarChar(80)
+  key             String @db.VarChar(128)
+  requestHash     String @db.VarChar(64)
+  resultProjectId String? @db.Uuid // 結果IDのスナップショット
+  createdAt       DateTime @default(now())
+  expiresAt       DateTime
+  @@unique([userId, operation, key])
+  @@index([expiresAt])
+}</code></pre>
+          <p><code>UploadAsset.key</code>が既にR2の代表画像キーを兼ねるため、新たな<code>objectKey</code>へ機械的に改名しない。サムネイルは既存ではキー規約から導出する。明示保存するかは削除・移行時の必要性で判断する。現行の<code>Project.imageIds[]</code>は所有者の画像キーを別作品にも指定できるため、上の<code>attachedProjectId</code>は再利用を禁止する場合の案である。既存データと参照を監査し、再利用を維持するならProjectとUploadAssetの中間モデルへ変更する。移行中は<code>imageIds[]</code>との不一致を検出する。</p>
+          <figure><figcaption>論理ER図（拡張案）</figcaption><p class="fig-note">各関係に「既存」または「案」を記し、現行スキーマとの差を示す。</p><div class="flow">
+            <div class="node"><strong>User</strong>1 → N UploadAsset（既存）<br />1 → N IdempotencyRecord（案）</div>
+            <div class="node"><strong>Project</strong>1 → N UploadAsset（案。画像再利用の可否で中間モデルを選択）<br />IdempotencyRecord.resultProjectId → Project ID（結果のスナップショット）</div>
+            <div class="node"><strong>R2DeletionTask</strong>削除する正確なobject keyを記録（既存）<br />UploadAssetから独立し、削除の再試行を担う</div>
+          </div></figure>
+          <figure style="margin-top: 16px"><figcaption>Uploadの状態遷移（案）</figcaption><div class="flow">
+            <div class="node">UPLOADING：所有者・新規key・期限を予約</div><div class="arrow" aria-hidden="true">↓</div>
+            <div class="node">READY：作品への紐づけを待つ</div><div class="arrow" aria-hidden="true">↓</div>
+            <div class="node strong">ATTACHED：作品へ紐づけ済み</div><div class="arrow" aria-hidden="true">↓</div>
+            <div class="node warm">DELETE_PENDING：R2DeletionTaskへ削除対象を登録</div><div class="arrow" aria-hidden="true">↓</div>
+            <div class="node">DELETED：墓標を保持し、keyを再利用しない</div>
+          </div><p class="fig-note" style="margin-top: 14px">UPLOADING/READYが期限切れ、保存失敗、利用者退会となった場合もDELETE_PENDINGへ進める。DELETE_PENDINGからREADY/ATTACHEDへの復帰と新規紐づけは禁止する。</p></figure>
+          <div class="matrix-wrap" style="margin-top: 16px"><table class="tradeoff matrix"><thead><tr><th>遷移</th><th>許可する条件</th></tr></thead><tbody>
+            <tr><th>UPLOADING → READY</th><td>期限内にR2の代表画像と必要なサムネイルの保存を確認したとき。状態を条件に更新する。</td></tr>
+            <tr><th>READY → ATTACHED</th><td>ACTIVEな所有者、未失効、対象作品との紐づけ可否を同一DBトランザクションで確認したとき。</td></tr>
+            <tr><th>UPLOADING/READY → DELETE_PENDING</th><td>期限切れ、保存失敗、退会、明示キャンセルのとき。削除対象の正確なkeyをtaskへ記録する。</td></tr>
+            <tr><th>ATTACHED → DELETE_PENDING</th><td>作品削除・差し替え後に他の参照がないことを確認したとき。</td></tr>
+            <tr><th>DELETE_PENDING → DELETED</th><td>対象objectの削除成功と参照なしを確認したとき。失敗ならtaskを保持して再試行する。</td></tr>
+          </tbody></table></div>
+          <p>R2へは新規のランダムkeyで条件付きPUTし、同じkeyを再利用しない。書込み前後に期限とDB状態を確認するが、遅延したPUTが削除完了後に到着する競合は残る。Cronは期限切れ予約とDELETE_PENDINGを再試行し、猶予時間後にR2の対象prefixとDB台帳を照合する。所有者を特定できない旧objectは自動削除せず隔離・調査し、削除候補は正確なkeyと参照の有無を再確認する。現行資料でも、アップロード成功後にフォームを離れたactive userの孤立ファイル回収は未実装とされている。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>操作</th><th>DBとR2の順序</th><th>失敗時</th></tr></thead><tbody>
+            <tr><th>画像アップロード</th><td>UPLOADING予約 → R2保存（画像・サムネイル） → READY</td><td>片方だけ保存したら正確なkeyをR2DeletionTaskへ記録。期限切れもCronで回収。</td></tr>
+            <tr><th>作品登録</th><td>R2保存済みREADYを、作品作成と同一DBトランザクションでATTACHEDへ。</td><td>一枚でも紐づけに失敗すれば作品・全紐づけ・冪等性結果をロールバック。R2はREADYのまま再試行・期限回収。</td></tr>
+            <tr><th>作品削除・差し替え</th><td>作品参照を外し、未参照のUploadAssetをDELETE_PENDINGにして削除taskを記録。</td><td>R2をDBトランザクション内で削除しない。Cron再試行で回収。</td></tr>
+          </tbody></table></div>
+          <p>冪等性キーはクライアントが操作単位で生成し、同じ入力の再送では同じキーを使う。<code>userId + operation + key</code>を一意にし、正規化した入力のhashを比較する。同じキー・同じhashなら保存済み結果を返し、異なるhashなら<code>422 IDEMPOTENCY_KEY_REUSED</code>とする。保持期間は暫定7日とし、最長再試行・結果確認期間より長く設定する。期限後は重複防止を保証しないため、同じキーの自動再実行を止め、操作結果を先に照会する。期限切れのレコードはCronで削除できるが、結果IDのない不整合レコードは調査してから扱う。</p>
+          <p class="source-note">参照：現行<code>prisma/schema.prisma</code>の<code>UploadAsset</code>・<code>R2DeletionTask</code>、<code>docs/spec/storage.md</code>、<code>docs/planning/known-gaps.md</code>。R2条件付きPUTの仕様は<a href="https://developers.cloudflare.com/r2/api/workers/workers-api-reference/">Cloudflare R2 Workers API</a>。</p>
+        </section>
+
+        <section id="detail-transactions" aria-labelledby="detail-transactions-title">
+          <div class="section-head"><div><span class="num">6.3 / TRANSACTIONS</span><h2 id="detail-transactions-title">モジュール間連携とトランザクション設計</h2></div></div>
+          <p>作品登録のユースケースはProjectsのServiceが進行を管理する。Uploadsは所有権・状態・期限を、Idempotencyはキーと入力hash・結果を管理する。UploadとIdempotencyRecordを直接依存させず、Projectsは両者が公開する操作を呼ぶ。他機能の内部Repositoryを直接importしない。</p>
+          <h3 class="subhead">作品登録のDB境界（設計例・未実装）</h3>
+          <pre class="design-code"><code>// features/projects/service.server.ts：公開操作だけを呼ぶ省略例
+async function createProject(actor: ActiveActor, input: CreateProjectInput) {
+  const hash = hashCanonicalInput(input); // key自体はhash対象から除く
+  try {
+    return await prismaFresh.$transaction(async (tx: Prisma.TransactionClient) =&gt; {
+      await idempotency.reserve(tx, actor.userId, &#x27;project.create&#x27;, input.key, hash);
+      await accounts.requireActive(tx, actor.userId); // User行も必要ならlock
+      const project = await projects.create(tx, actor, input);
+      for (const key of input.imageKeys) {
+        // 内部でREADY・owner・expiresAtを条件にupdateManyし、count=1を要求
+        await uploads.attachToProject(tx, actor.userId, key, project.id);
+      }
+      await idempotency.recordProjectResult(tx, actor.userId, input.key, project.id);
+      return { projectId: project.id };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+  } catch (error) {
+    if (isIdempotencyKeyConflict(error)) {
+      // P2002後の別トランザクション。必ずキャッシュ無効接続で照会。
+      return idempotency.resolveSameRequestOrReject(prismaFresh, actor.userId,
+        &#x27;project.create&#x27;, input.key, hash);
+    }
+    throw error; // P2034だけ外側で回数限定の全体再試行
+  }
+}</code></pre>
+          <p>1回のDBトランザクションで、冪等性レコード確保、Project作成、全Uploadの条件付き紐づけ、結果ID記録、コミットを行う。UploadsとIdempotencyは渡された<code>Prisma.TransactionClient</code>のみを使い、内部で別の<code>$transaction</code>を開始しない。一枚でも更新件数が0なら例外で全DB更新を戻す。<code>R2</code>の保存は事前、削除はコミット後のtaskで行い、外部APIを長いトランザクション内に入れない。</p>
+          <p>同時に同じ冪等性キーが来た場合は<code>@@unique([userId, operation, key])</code>で一方を止める。冪等性キーの一意制約を特定できる<code>P2002</code>だけ、ロールバック後、キャッシュ無効のDBで既存レコードを読み、同じhashなら結果を返す。異なるhashは拒否する。Uploadの紐づけと削除の競合は<code>READY</code>・所有者・期限を含む条件付き更新で防ぎ、必要なら対象行を一定順でロックする。既存の<code>withActiveUserTransaction</code>もUser行ロックを使っており、新案ではその判定を同じトランザクションへ統合する。</p>
+          <p>分離レベルは試作で<code>Serializable</code>を選び、既知の競合中断<code>P2034</code>だけ同じキーで回数を限ってトランザクション全体を再試行する。性能と衝突率を測り、必要なら<code>ReadCommitted</code>＋条件付き更新・行ロックへ見直す。コミット結果が不明な通信障害はP2034と混同せず、後述の照会に進む。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>部分失敗・競合</th><th>残り得る状態</th><th>復旧・検証</th></tr></thead><tbody>
+            <tr><th>R2保存成功、DBをREADYへ更新できない</th><td>R2 objectとUPLOADING予約</td><td>正確なkeyを削除taskに記録し、Cronで回収。遅延PUTは台帳照合で検出。</td></tr>
+            <tr><th>複数画像の途中で紐づけ失敗</th><td>R2にREADY画像、DBには作品なし</td><td>DBトランザクションを全体ロールバック。同じキーで再試行し、期限切れ画像は回収。</td></tr>
+            <tr><th>DBコミット後、応答を失う</th><td>Projectと結果レコードが確定した可能性</td><td>キャッシュ無効の結果照会で確認。不存在だけを失敗確定としない。</td></tr>
+            <tr><th>作品削除コミット後、R2削除が失敗</th><td>参照なしobjectとDELETE_PENDING task</td><td>非公開配信なら直ちに閲覧を遮断し、Cronで正確なkeyを再試行。</td></tr>
+            <tr><th>Stripe・メールの外部通信が失敗</th><td>DBと外部サービスの状態がずれる可能性</td><td>初回公開の有料販売は停止。必要になった時点で専用の再送記録やOutboxを検討し、照合・手動復旧を設計。</td></tr>
+          </tbody></table></div>
+          <p class="source-note">参照：<a href="https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions">Prisma 7のトランザクションと分離レベル</a>、<a href="https://www.prisma.io/docs/orm/v7/prisma-client/debugging-and-troubleshooting/handling-exceptions-and-errors">Prismaの一意制約エラー</a>。</p>
+        </section>
+
+        <section id="detail-errors" aria-labelledby="detail-errors-title">
+          <div class="section-head"><div><span class="num">6.4 / RECOVERY</span><h2 id="detail-errors-title">エラー処理・再試行・障害復旧の設計</h2></div></div>
+          <p>Serviceは業務エラーのコードと安全な表示文だけを返し、Server Function・Server Routeの入口でHTTPへ変換する。両入口は同じ対応表を使う。SSRの閲覧不可は404表示へ変換し、リソースの存在を推測させない。画面には次に取れる行動を示す。</p>
+          <div class="matrix-wrap"><table class="tradeoff matrix design-table"><thead><tr><th>分類</th><th>HTTP</th><th>アプリコード</th><th>画面表示と再試行</th></tr></thead><tbody>
+            <tr><th>入力不正</th><td>400</td><td>INVALID_INPUT</td><td>入力箇所を示す。修正後に送信。</td></tr>
+            <tr><th>未認証</th><td>401</td><td>AUTH_REQUIRED</td><td>ログイン案内。自動再試行しない。</td></tr>
+            <tr><th>権限不足</th><td>403</td><td>FORBIDDEN</td><td>操作できない旨を表示。自動再試行しない。</td></tr>
+            <tr><th>不存在・閲覧不可</th><td>404</td><td>NOT_FOUND</td><td>公開詳細などでは存在を区別しない。自動再試行しない。</td></tr>
+            <tr><th>状態の競合</th><td>409</td><td>STATE_CONFLICT</td><td>最新状態の読み直しを案内。内容確認後に再操作。</td></tr>
+            <tr><th>同じキーで異なる入力</th><td>422</td><td>IDEMPOTENCY_KEY_REUSED</td><td>元の入力を確認。自動再試行しない。</td></tr>
+            <tr><th>一時的な外部・DB障害</th><td>503</td><td>TEMPORARILY_UNAVAILABLE</td><td>同じキーで回数限定の再試行。必要ならRetry-After。</td></tr>
+            <tr><th>予期しない内部エラー</th><td>500</td><td>INTERNAL_ERROR</td><td>一般的な失敗文を表示。入力や秘密を画面に返さない。</td></tr>
+            <tr><th>コミット結果不明</th><td>503</td><td>OPERATION_RESULT_UNKNOWN</td><td>同じキーで結果を確認。確認できなければ入力とキーを保持して後で再開。</td></tr>
+          </tbody></table></div>
+          <h3 class="subhead">コミット結果不明とクライアントの再試行</h3>
+          <p>DBコミット直後に接続が切れた場合、確定・中断のどちらかをレスポンスだけでは決められない。サーバーはキャッシュ無効のDB接続でIdempotencyRecordを照会し、同じhashの確定結果があればそのProject IDを返す。結果が確認できなければ<code>503 OPERATION_RESULT_UNKNOWN</code>を返し、単なる記録不存在を「処理は失敗した」と断定しない。レスポンス自体が届かない場合も、クライアントは同じ操作・同じキーで状態確認または再送する。</p>
+          <p>自動再試行は暫定で最大3回、約0.5秒・1秒・2秒を基準に指数バックオフとジッターを加える。対象は一時障害と結果不明だけ。上限後は入力と冪等性キーを保持し、後から結果確認・手動再開できる画面にする。保存期限を超えたキーは自動再送せず照会・確認を促す。永続化したジョブがない同期処理には、実行継続を示す<code>202 Accepted</code>を使わない。回数と待機時間は実測で調整する。</p>
+          <p>New Relicには機能名、操作名、安全なエラーコード、トレースID、再試行回数を構造化して記録する。アクセストークン、セッション、メールアドレスなどの個人情報、画像本体、リクエスト本文、冪等性キーの生値は送らない。繰り返す<code>OPERATION_RESULT_UNKNOWN</code>、R2削除再試行の滞留、403/404の異常増加を監視対象にする。</p>
+        </section>
+
+        <section id="detail-validation" aria-labelledby="detail-validation-title">
+          <div class="section-head"><div><span class="num">6.5 / IMPLEMENTATION</span><h2 id="detail-validation-title">ディレクトリ構成と検証計画</h2></div></div>
+          <p>第4部の機能別構成を保ち、必要な責務だけを追加する。以下は配置案であり、全機能に同じレイヤーやファイル数を強制しない。</p>
+          <pre class="directory-tree" aria-label="詳細設計を反映したディレクトリ案">src/
+├── routes/                              # SSR画面・Server Routes・PDF配信
+├── features/
+│   ├── projects/
+│   │   ├── policy.server.ts              # 閲覧・編集・削除の条件
+│   │   ├── service.server.ts             # 作品登録と単一DBトランザクション
+│   │   ├── repository.server.ts          # ProjectのDB操作
+│   │   ├── server-functions.ts           # アプリ内の入口
+│   │   ├── public.ts                     # 他機能へ公開する必要最小限の操作
+│   │   └── service.test.ts
+│   ├── patterns/                         # Pattern・PDF・取得権のPolicy
+│   ├── uploads/                          # UploadAssetの状態と公開操作
+│   └── moderation/                       # 通報・非表示の専用操作
+├── shared/
+│   ├── idempotency/                      # 操作キーと結果の記録
+│   └── errors/                           # 業務エラーとHTTP変換表
+└── infrastructure/
+    ├── auth/                             # Better Auth→Actor
+    ├── database/                         # Prisma・キャッシュ無効接続
+    └── storage/                          # R2・削除task</pre>
+          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>配置</th><th>責務と依存</th></tr></thead><tbody>
+            <tr><th>Policy</th><td>Actorと操作から閲覧条件・更新条件を作る。HTTPやR2には依存しない。</td></tr>
+            <tr><th>Service</th><td>ユースケースの手順とトランザクション境界を持ち、他機能の公開操作だけを呼ぶ。</td></tr>
+            <tr><th>Repository</th><td>Prismaクエリと件数確認を担当。業務上の可視範囲はPolicyの条件を受け取る。</td></tr>
+            <tr><th>公開インターフェース</th><td>Uploads・Idempotencyの<code>public.ts</code>等は必要な関数だけ公開し、内部Repositoryを隠す。</td></tr>
+            <tr><th>入口とエラー</th><td>Server Functions・Server Routesは検証・Actor取得・結果返却を担当し、共通変換表でエラーをHTTPへ写す。</td></tr>
+            <tr><th>テスト・CI</th><td>機能単位のテストを近くに置き、機能間の循環依存と他機能<code>repository.server.ts</code>へのimportをLint/CIで検出する。</td></tr>
+          </tbody></table></div>
+          <div class="matrix-wrap" style="margin-top: 16px"><table class="tradeoff matrix"><thead><tr><th>段階</th><th>検証項目</th><th>完了の見方</th></tr></thead><tbody>
+            <tr><th>P0の垂直試作</th><td>Actor・公開/非公開・所有者更新、同じキーの再送、同時登録、複数画像の途中失敗</td><td>SSRとServer Functionで同じ認可結果になり、ProjectとUploadAssetと結果レコードが矛盾しない。</td></tr>
+            <tr><th>P1の機能移行</th><td>下書き画像の直接参照、画像削除競合、遅延PUT、R2部分失敗とCron回収</td><td>非公開情報が直接URLから漏れず、削除待ちを再紐づけできず、孤立objectを検知・回収できる。</td></tr>
+            <tr><th>P1の品質確認</th><td>非公開Patternの参照漏洩、取得権失効、コミット結果不明、再試行上限、キャッシュ変化</td><td>SSR/API/検索/PDFで保護が一致し、結果不明時に同じキーで安全に確認・再開できる。</td></tr>
+          </tbody></table></div>
+          <p class="source-note">初回公開では作品の記録・発見・共有に必要な安全性を優先する。汎用イベントバス、全面的なOutbox、販売用の複雑な非同期処理はP2以降に必要性を評価する。現行ソースの役割は確認したが、この節の型・スキーマ・コード例は実装・マイグレーション未実施の設計案である。</p>
         </section>
 
         <section id="appendix" aria-labelledby="appendix-title">
@@ -2871,7 +3150,7 @@
               </li>
             </ul>
             <p class="source-note">
-              Codexの調査ノートに基づく整理。今回の資料編集ではコードの独立検証、実環境への接続、テスト実行、負荷測定を行っていない。
+              第1〜4部の現行調査はCodexの調査ノートに基づく。第6部ではローカルのAmiLoopソース、Prismaスキーマ、ストレージ・要件資料を読み取りで確認した。新構成の実装、実環境接続、テスト実行、負荷測定は行っていない。
             </p>
           </details>
           <p class="source-note">
