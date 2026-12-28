@@ -1465,6 +1465,7 @@
                     <li><a href="#candidates">今後の構成</a></li>
                     <li><a href="#comparison">選定理由・トレードオフ</a></li>
                     <li><a href="#review">相談事項と検証方法</a></li>
+                    <li><a href="#terraform">Cloudflare × Terraform調査</a></li>
                   </ul></li>
                   <li><a href="#part-release">第5部 リリース計画</a><ul>
                     <li><a href="#release-roadmap">公開までのロードマップ</a></li>
@@ -2728,6 +2729,55 @@
           <h3 class="subhead">全面移行前の垂直試作（未実施）</h3>
           <p>作品の投稿・編集・公開・閲覧を、画面からDB・R2までつなぐ。TanStack StartのSSR、Google OAuthを含む認証、操作別認可、機能内のテストの局所性を確認する。公開・非公開の一覧と詳細、キャッシュ、更新直後の表示、画像保存・配信までを同じ試作で検証する。</p>
           <p>並行してSupabase東京の実バージョンと<code>uuidv7()</code>、Hyperdrive経由のPrisma接続、直接接続を使うマイグレーション、トランザクションと行ロックを試す。Hyperdriveの読み取りキャッシュも含め、公開範囲の変更が直後の一覧・詳細・検索に反映されることを確認する。公開前にPDF配信、Cron、Stripe Webhookの入口も最小構成で確認し、現行構成と理解容易性・変更容易性・運用負荷を比較してから全面移行を判断する。</p>
+        </section>
+
+        <section id="terraform" aria-labelledby="terraform-title">
+          <div class="section-head">
+            <div><span class="num">4.5 / INFRASTRUCTURE AS CODE</span><h2 id="terraform-title">CloudflareでTerraformを使えるか</h2></div>
+            <p>2026-12-28調査。公式仕様を現行構成と今後のTanStack Start・Supabase構成に照合。</p>
+          </div>
+          <div class="example"><p><strong>結論：導入可能。まずCloudflareの基盤から段階的に採用する案を推奨。</strong>R2・DNS・AccessをTerraformで管理し、アプリのビルド・配信はWranglerで行う。Hyperdriveも管理対象にできる。Terraformの導入はTanStack Startへの移行とは独立して進められる。<a href="https://developers.cloudflare.com/terraform/">[公式概要]</a></p></div>
+          <p class="source-note">文書調査による判定。実アカウントの契約・権限・既存設定、アプリ本体との接続、plan／applyは未検証。現行構成は第3部、新構成は第4部の方針・候補を前提とする。導入完了や全機能の対応保証を意味しない。</p>
+
+          <h3 class="subhead">構成要素ごとの対応範囲</h3>
+          <div class="matrix-wrap"><table class="tradeoff matrix" aria-label="Terraformの対応範囲とAmiLoopでの管理案">
+            <thead><tr><th scope="col">対象</th><th scope="col">対応・公式根拠</th><th scope="col">AmiLoopでの管理案・条件</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">DNS・TLS</th><td>対応。<code>cloudflare_dns_record</code>、<code>cloudflare_zone_setting</code>。<a href="https://developers.cloudflare.com/terraform/configure-resources/start-from-scratch/">[公式手順]</a></td><td>Terraformの初期対象。既存レコードはimportする。WorkerのCustom Domain等が自動作成する設定と重複させない。</td></tr>
+              <tr><th scope="row">R2・公開用ドメイン</th><td>対応。<a href="https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/r2_bucket"><code>cloudflare_r2_bucket</code></a>、<a href="https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/r2_custom_domain"><code>cloudflare_r2_custom_domain</code></a>。</td><td>バケットと必要な公開設定を管理。第6部のファイル設計に合わせ、下書き・非公開画像・PDFを直接公開しない。ファイル内容、公開状態の遷移、取得権、バックアップはアプリ／運用で扱う。</td></tr>
+              <tr><th scope="row">Cloudflare Access</th><td>対応。<a href="https://github.com/cloudflare/terraform-provider-cloudflare/blob/main/docs/resources/zero_trust_access_application.md"><code>cloudflare_zero_trust_access_application</code></a>でアプリとポリシーの関連付けを管理できる。</td><td>stagingの既存許可条件を取り込む。OAuth callbackやWebhookの到達性を確認する。アプリ内の操作別認可は第6部のPolicyで実装する。</td></tr>
+              <tr><th scope="row">Hyperdrive</th><td>対応。<a href="https://github.com/cloudflare/terraform-provider-cloudflare/blob/main/docs/resources/hyperdrive_config.md"><code>cloudflare_hyperdrive_config</code></a>で接続先・キャッシュ設定等を管理できる。</td><td>採用する場合はTerraformで構成し、IDをWranglerのBindingへ渡す。Supabaseへの接続・Prismaのトランザクションは実機検証が必要。認可や更新直後の照会に使うキャッシュ無効の経路を明示する。DBパスワードがstateに残り得る点も確認する。</td></tr>
+              <tr><th scope="row">Worker・Bindings・配信</th><td>対応。<code>cloudflare_worker</code>、<code>cloudflare_worker_version</code>、<code>cloudflare_workers_deployment</code>。<a href="https://developers.cloudflare.com/workers/platform/infrastructure-as-code/">[公式IaCガイド]</a></td><td>初期はWranglerで管理。現行OpenNextと移行候補のTanStack Startそれぞれのビルド工程を維持する。Terraformで配信する場合も、成果物・アセット・互換性設定・Bindingsを用意する工程は別途必要。</td></tr>
+              <tr><th scope="row">Cron Triggers</th><td>対応。<a href="https://github.com/cloudflare/terraform-provider-cloudflare/blob/main/docs/resources/workers_cron_trigger.md"><code>cloudflare_workers_cron_trigger</code></a>。</td><td>初期はWranglerに残す。スケジュールを二重定義しない。削除再試行・通知配送の実装や監視はTerraform導入とは別に検証する。</td></tr>
+              <tr><th scope="row">Images・Email・監視連携</th><td>必要な製品設定・API項目を特定してから対応を判定する。</td><td>WorkerのBinding、送信ドメイン、OTLPの送信先・認証、New Relic側の設定を分けて棚卸しする。これらの全面的なIaC化は今回の調査では未確定。</td></tr>
+              <tr><th scope="row">Supabase・Prisma・Stripe・Google OAuth</th><td>Cloudflare Providerだけでは一括管理できない。</td><td>各サービスのProvider／APIは別調査。Supabase東京のDB作成・バックアップと、Prismaのスキーマ変更・データ移行を分ける。マイグレーションは直接接続を使う専用工程で実行する。</td></tr>
+            </tbody>
+          </table></div>
+
+          <h3 class="subhead">TerraformとWranglerの分担案</h3>
+          <div class="capability-grid">
+            <div class="card"><h3>Terraform：基盤の構成と変更履歴</h3><p>DNS・TLS・R2・Access、採用時のHyperdriveを宣言する。環境別のバケット名・IDをoutputにし、Wrangler設定へ渡す。PRでplanの変更内容を確認してから反映する。</p></div>
+            <div class="card"><h3>Wrangler：アプリと実行設定</h3><p>ビルド成果物・静的アセット・Bindings・互換性設定・Cron・WorkerのRoute／Custom Domainを管理する。SecretsはCIの秘密情報から注入する。Terraformの出力と参照先が一致することをCIで確認する。</p></div>
+          </div>
+          <p class="source-note">同じ設定をTerraform・Wrangler・ダッシュボードで二重管理しない。公式にはWorker本体だけTerraform、Version／DeploymentはWranglerという分担も案内されている。初期は基盤に範囲を絞り、必要になってから拡張する。参照：<a href="https://developers.cloudflare.com/terraform/best-practices/">管理原則</a>、<a href="https://developers.cloudflare.com/workers/platform/infrastructure-as-code/">WorkersのIaC</a>。</p>
+
+          <h3 class="subhead">採用時の制約と運用</h3>
+          <div class="capability-grid">
+            <div class="card"><h3>Providerの版・import</h3><p>新規設定はv5系を前提に検証済みバージョンを固定し、<code>.terraform.lock.hcl</code>をGit管理する。v4からは破壊的変更がある。リソースの作成対応、import対応、cf-terraformingによる設定生成対応は別なので、一括移行できると仮定しない。</p><p class="source-note"><a href="https://developers.cloudflare.com/terraform/get-started/set-up-the-provider/">[Provider設定]</a> <a href="https://developers.cloudflare.com/terraform/configure-resources/bring-existing-configuration-into-terraform/handle-special-cases/">[移行の制約]</a></p></div>
+            <div class="card"><h3>stateの保存・同時実行</h3><p>stateは環境別に分離して共有バックエンドに保存する。R2を使う公式手順があり、Terraform 1.10以降のS3バックエンドで<code>use_lockfile = true</code>を設定できる。state用バケットは事前に準備し、アプリ用バケットと分離する。CIのapplyも直列化する。</p><p class="source-note"><a href="https://developers.cloudflare.com/terraform/versioning-with-git/store-state-remotely/">[R2保存とロック]</a></p></div>
+            <div class="card"><h3>Secrets・権限・契約</h3><p>対象アカウント／Zoneと操作を絞ったAPI Tokenを<code>CLOUDFLARE_API_TOKEN</code>で渡す。state・planは秘密情報を含み得るためGitに入れず、保存先とCI成果物の閲覧権限を制限する。Sensitive表示だけでstateへの保存を防げるとは限らない。製品の契約・利用料金・API権限は別途必要。</p><p class="source-note"><a href="https://developers.cloudflare.com/terraform/get-started/set-up-the-provider/">[認証]</a> <a href="https://developers.cloudflare.com/terraform/versioning-with-git/store-state-remotely/">[stateの機密情報]</a></p></div>
+            <div class="card"><h3>削除・差分・復元</h3><p>管理対象を外部で変更すると次のapplyで戻され得る。R2には<code>prevent_destroy</code>の利用と削除差分のレビューを推奨し、<code>force_destroy</code>は有効にしない。別経路からの削除までは防げず、stateは画像・PDF・DBのバックアップにもならない。</p><p class="source-note"><a href="https://developers.cloudflare.com/terraform/best-practices/">[管理原則]</a> <a href="https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs/resources/r2_bucket">[R2削除仕様]</a></p></div>
+          </div>
+
+          <h3 class="subhead">第5部のリリース計画に組み込む検証案（未実施）</h3>
+          <ol>
+            <li><strong>P0：</strong>stagingの設定・契約・API権限を棚卸しし、各設定の管理元を決める。検証用R2バケット一つで作成とWorkerからの参照を試す。HyperdriveはSupabase接続の試作に合わせて検証する。</li>
+            <li><strong>P1：</strong>環境別stateとCI認証を整え、既存資産をimportする。<code>terraform fmt -check</code>、<code>terraform validate</code>、<code>terraform plan</code>を実行し、引き継ぎ時に意図しない更新・再作成・削除がない状態にする。</li>
+            <li><strong>P1：</strong>stagingで基盤変更とWrangler再デプロイ後にplanが差分なしになることを確認する。公開／非公開画像、PDFの許可／拒否、Access、Cron、Webhook、Hyperdriveのキャッシュと更新直後の整合性を検証する。</li>
+            <li><strong>本番展開前：</strong>PRのplanレビュー、承認後のapply、定期的な差分検出、stateと業務データそれぞれの復元手順を整える。Images・Email・監視等へ対象を広げる時期は必要性に応じて決める。</li>
+          </ol>
+          <p class="source-note">参考：<a href="https://developers.cloudflare.com/terraform/configure-resources/bring-existing-configuration-into-terraform/">既存構成の取り込み</a>、<a href="https://developers.cloudflare.com/terraform/versioning-with-git/recommended-workflow/">公式CIワークフロー</a>。上記の分担・導入順序はAmiLoop向けの提案であり、確定済みの公開条件ではない。</p>
+          <div class="example" style="margin-top:18px"><p><strong>採用の判断軸：</strong>環境の再現と変更レビューを楽にできる一方、HCL・state・Provider更新の運用が増える。まず狭い範囲で効果を確かめ、アプリ移行の負担と合わせて採用範囲を決める。</p></div>
         </section>
 
         <div class="part-head" id="part-release">
