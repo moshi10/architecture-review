@@ -1430,7 +1430,7 @@
             <strong>何を作るか<br />何を満たすか<br />どう実現するか</strong>
             <p>サービスの方針、実装で確認できた事実、今後の設計案を分けて示します。</p>
             <div aria-hidden="true" class="budget-divider"></div>
-            <p>今後のDBはSupabase東京リージョンを採用する方針。画面・実行基盤の詳細と移行方法は検証中です。</p>
+            <p>新MVPの第一候補は、画面をCloudflare Workers、Go APIをCloud Run東京、DBをSupabase東京に配置する構成。月5,000円前後で費用を精査し、月1万円以上の見込みなら構成を見直します。</p>
           </aside>
         </div>
         <div class="document-layout">
@@ -1465,7 +1465,7 @@
                     <li><a href="#candidates">今後の構成</a></li>
                     <li><a href="#comparison">選定理由・トレードオフ</a></li>
                     <li><a href="#review">相談事項と検証方法</a></li>
-                    <li><a href="#terraform">Cloudflare × Terraform調査</a></li>
+                    <li><a href="#terraform">Terraformで管理する範囲</a></li>
                   </ul></li>
                   <li><a href="#part-release">第5部 リリース計画</a><ul>
                     <li><a href="#release-roadmap">公開までのロードマップ</a></li>
@@ -2134,8 +2134,8 @@
                 </tr>
                 <tr>
                   <th>独立リリース</th>
-                  <td>希望</td>
-                  <td>画面とバックエンドを独立反映できる価値を追加負担と比較する。</td>
+                  <td>設計方針</td>
+                  <td>画面とGo APIを個別にリリース・切り戻しできるよう、APIの後方互換性を検証する。</td>
                 </tr>
                 <tr>
                   <th>運用・監視</th>
@@ -2163,7 +2163,7 @@
               <thead><tr><th>領域</th><th>位置づけ</th><th>判断条件・確認事項</th></tr></thead>
               <tbody>
                 <tr><th>対応ブラウザ</th><td>未決定</td><td>対象ブラウザとバージョン、モバイル対応範囲を決める。現行の自動E2EはChromiumのみで、対応要件を示すものではない。</td></tr>
-                <tr><th>予算・開発体制</th><td>希望</td><td>個人開発・運用を前提に、初期本番月3,000円程度が理想。既存資料の旧試算3,638円も許容範囲。Supabase東京リージョン採用後の本番・staging費用と予算上限は再確認が必要。</td></tr>
+                <tr><th>予算・開発体制</th><td>個人運用・上限あり</td><td>月3,000円は努力目標。全環境の月額合計が5,000円前後なら内訳を精査する。上限は月10,000円。到達が見込まれたら構成自体を見直す。</td></tr>
                 <tr><th>法令・権利</th><td>遵守は必須／詳細は未決定</td><td>著作権・個人情報・販売に関わる取扱いを公開範囲に応じて確認する。必要な表示、同意、保存期間などの具体条件は未確定。</td></tr>
                 <tr><th>外部サービス連携</th><td>現行構成の事実／今後のDB方針</td><td>現行コードはGoogle OAuth、Cloudflareの配信・保存・画像、メール送信、Stripeと連携し、ステージングDBはNeonを利用。今後のDBはSupabase東京リージョンを採用する方針。その他の連携の変更範囲は未決定。</td></tr>
                 <tr><th>既存技術と移行</th><td>現行構成の事実／一部選定済み</td><td>現行のNext.js、Worker、PostgreSQL・Prisma、R2と既存データが移行コストに影響する。PostgreSQLを維持し、DBの配置先をSupabase東京リージョンとする。その他の技術と移行範囲は検証中。</td></tr>
@@ -2620,99 +2620,64 @@
               <h2 id="candidates-title">今後の構成</h2>
             </div>
           </div>
-          <p>今後のDBはSupabase東京リージョンのPostgreSQLを採用する方針。アプリケーションはTanStack StartをCloudflare Workersの単一デプロイで動かし、機能別モジュラーモノリスとする案を検証する。現行のNext.js / OpenNext実装からの移行は決定・完了していない。</p>
+          <p>既存のAmiLoopを残し、別リポジトリ <code>amiloop-mvp</code> で検証する。Supabase東京の採用方針を維持し、WebとGo APIを別々にリリースする。以下は試作前の第一候補。</p>
           <div class="candidate card">
-            <h3>候補：機能別モジュラーモノリス</h3>
-            <p>フロントエンドとバックエンドの責務はコード上で分ける。デプロイ単位は当初1つとし、独立デプロイや機能ごとのWorker分離は必要性が確認された場合に判断する。</p>
+            <h3>WebとAPIを分離し、Goの中で機能ごとにまとめる</h3>
+            <p>Webは公開ページのSSR・検索用metadata・フォームを担当する。Go APIは認証情報を検証し、作品・編み図ごとの認可とデータ更新を一か所で行う。</p>
             <figure>
               <figcaption>システム全体構成（検証案）</figcaption>
-              <p class="fig-note">実線の処理経路を想定した概念図。外部サービスの利用は現行から継続する想定で、接続・配信方法は試作で確認する。</p>
+              <p class="fig-note">公開作品の閲覧経路。WebからDBへ直接接続しない。</p>
               <div class="flow">
                 <div class="node">ブラウザ</div><div class="arrow" aria-hidden="true">↓</div>
-                <div class="node strong">Cloudflare Workers（単一デプロイ）<br />TanStack Start / React・SSR・ルーティング</div>
-                <div class="node">HTTP入口：Server Functions（アプリ内の呼び出し） / Server Routes（Webhook・PDF配信・外部API）<br />非HTTP入口：Cron Trigger → 同じWorkerの<code>scheduled</code> handler</div>
-                <div class="node">Projects / Patterns / Accounts / Commerce / Moderation / Notifications<br />業務処理・操作別の認可・データアクセス</div>
+                <div class="node strong">Web｜Cloudflare Workers<br />TanStack Start・React・TypeScript</div>
+                <div class="arrow">↓</div><div class="node">HTTPS・REST API（OpenAPI）</div>
+                <div class="node strong">API｜Cloud Run 東京<br />Go・Docker・機能別モジュール</div>
                 <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node">共通インフラ：Prisma / R2クライアント / Better Auth / Stripe・メール連携<br />監視方針：Workersのログ・トレース → OpenTelemetry（OTLP） → New Relic</div>
+                <div class="node">DB接続はpgx、SQLからのコード生成はsqlcを検証</div>
                 <div class="arrow" aria-hidden="true">↓</div>
-                <div class="node warm">Hyperdrive → Supabase PostgreSQL（東京）<br />Cloudflare R2・Cloudflare Images / Stripe / メール送信サービス / New Relic</div>
+                <div class="node warm">Supabase 東京｜PostgreSQL</div>
               </div>
             </figure>
-            <figure style="margin-top: 16px">
-              <figcaption>アプリケーション内部構成（検証案）</figcaption>
-              <p class="fig-note">入口ごとに認証と入力検証を行い、業務判断を機能内へ委譲する。矢印は主な依存方向を示す。</p>
-              <div class="architecture-columns">
-                <div class="flow">
-                  <div class="node"><strong>画面</strong>routes / components<br />SSR・画面描画・ユーザー操作</div>
-                  <div class="arrow" aria-hidden="true">↓</div>
-                  <div class="node"><strong>Server Functions</strong>入力検証・認証コンテキスト・HTTP応答<br />画面内RPCの入口</div>
-                </div>
-                <div class="flow">
-                  <div class="node"><strong>外部・非画面の入口</strong>Server Routes：Stripe Webhook、PDF配信<br />Worker <code>scheduled</code>：定期通知・削除など</div>
-                  <div class="arrow" aria-hidden="true">↓</div>
-                  <div class="node"><strong>入口固有の検証</strong>署名・冪等性、取得権・Range・キャッシュ、実行対象と再試行</div>
-                </div>
-              </div>
-              <div class="arrow" aria-hidden="true">↓</div>
-              <div class="node strong">機能別モジュール：Projects / Patterns / Accounts / Commerce / Moderation / Notifications<br />service：業務判断・操作別認可 → repository：機能のデータアクセス</div>
-              <div class="arrow" aria-hidden="true">↓</div>
-              <div class="node">infrastructure：database / storage / auth / stripe / email → 外部サービス<br />Workersのログ・トレース → OpenTelemetry（OTLP） → New Relic</div>
-            </figure>
-            <p class="source-note">Server Functionsはアプリ内から呼ぶRPC、Server Routesは外部から呼ばれるHTTP入口に使う。画面のloaderはクライアント遷移時にも実行されるため、Prismaや秘密情報を直接参照しない。定期処理はTanStack StartのHTTPルートではなく、Cloudflare Workerのカスタム入口の<code>scheduled</code>で受ける。参照：<a href="https://tanstack.com/start/latest/docs/framework/react/guide/server-functions">TanStack Start Server Functions</a>、<a href="https://tanstack.com/start/latest/docs/framework/react/guide/server-routes">Server Routes</a>、<a href="https://tanstack.com/start/latest/docs/framework/react/guide/execution-model">Execution Model</a>、<a href="https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/">Cloudflare TanStack Startガイド</a>。</p>
-          </div>
-          <h3 class="subhead">機能単位のディレクトリ案</h3>
-          <pre class="directory-tree" aria-label="機能別ディレクトリ構成案">src/
-├── routes/                       # 画面ルート・外部向けServer Routes
-├── components/                   # 複数機能で使う表示部品
-├── features/
-│   ├── projects/
-│   │   ├── components/           # 作品専用UI
-│   │   ├── server-functions.ts    # createServerFnによるアプリ内入口
-│   │   ├── service.server.ts      # 業務処理・操作別認可
-│   │   ├── repository.server.ts   # 作品のデータアクセス
-│   │   ├── schema.ts             # 共有可能な入力・出力スキーマ
-│   │   └── service.test.ts       # 公開・所有権等の局所テスト
-│   ├── patterns/
-│   ├── accounts/
-│   ├── commerce/
-│   ├── moderation/
-│   └── notifications/
-├── infrastructure/
-│   ├── database/                 # Prisma・Hyperdrive接続（サーバー専用）
-│   ├── storage/                  # R2・画像処理（サーバー専用）
-│   ├── auth/                     # Better Auth・セッション（サーバー専用）
-│   ├── stripe/                   # 決済クライアント（サーバー専用）
-│   └── email/                    # メール送信（サーバー専用）
-└── server.ts                     # Worker入口：fetch・scheduled（必要時）</pre>
-          <p>このツリーは配置の例であり、全機能に同じファイルを強制しない。小さな機能はserviceとrepositoryを統合してよい。<code>routes</code>はURLと画面、HTTP入口の結線に集中し、<code>components</code>は表示、<code>features</code>は機能の業務処理とデータアクセス、<code>infrastructure</code>は技術固有の接続を担当する。作品の変更は原則<code>features/projects</code>を中心に追えるようにする。</p>
-          <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>依存の方向</th><th>扱い</th></tr></thead><tbody>
-            <tr><th>画面 → 機能</th><td>画面やloaderはServer Functionを呼び、serviceへ処理を委譲する。画面からPrismaを直接使わない。</td></tr>
-            <tr><th>機能 → 共通基盤</th><td>serviceは必要なrepositoryと認証コンテキストを使う。repositoryがPrismaなどの基盤を利用し、接続詳細を機能内へ広げない。</td></tr>
-            <tr><th>機能 → 別機能</th><td>別機能のrepositoryや内部テーブルに直接依存しない。必要な操作だけを公開した関数、または明示した共通データを介し、依存元と更新責任を記録する。</td></tr>
-            <tr><th>入口 → 業務判断</th><td>SSR、Server Function、Server Route、Cronから同じ操作のserviceを呼ぶ。公開閲覧・編集・取得・販売資格は要件が異なるため、操作別の判定を維持する。</td></tr>
-          </tbody></table></div>
-          <p class="source-note">サーバー専用のservice、repository、infrastructureには<code>.server.ts</code>を付け、クライアントからの誤importをビルド時に検出する。<code>server-functions.ts</code>は<code>createServerFn</code>の定義だけを公開し、秘密情報をhandlerの外へ出さない。共有の<code>schema.ts</code>には秘密を置かない。開発時とビルド時のimport保護に加えて、生成したクライアントbundleにPrisma・秘密情報が含まれないことを確認する。参照：<a href="https://tanstack.com/start/latest/docs/framework/react/guide/import-protection">TanStack Start Import Protection</a>、<a href="https://tanstack.com/start/latest/docs/framework/react/guide/environment-functions">Environment Functions</a>。</p>
+            <p class="source-note">画像・PDFはGo APIからR2へ接続する。ファイルの公開範囲と取得権をAPIで確認する。認証はSupabase AuthによるGoogleログインを候補とし、SSR時のセッション引き継ぎを検証する。</p>
+</div>
+<h3 class="subhead">リポジトリと変更範囲</h3>
+<pre class="design-code"><code>amiloop-mvp/
+├── apps/web/               画面・SSR・API呼び出し
+├── apps/api/
+│   ├── internal/project/   HTTP受付・業務処理・認可・SQL呼び出し
+│   └── db/                 SQL・マイグレーション
+├── openapi/                WebとAPIの契約
+├── infra/terraform/        環境別の基盤設定
+└── .github/workflows/      CI・個別デプロイ</code></pre>
+<h3 class="subhead">月額予算と見直しの基準</h3>
+<p>本番1プロジェクト、1ドル150円での基本料金。開発中は無料枠を活用する。<a href="https://supabase.com/pricing">Supabase Free</a>は1週間利用がないと一時停止するため、本番はProで試算した。</p>
+<div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>本番構成</th><th>月額の目安</th><th>内訳</th></tr></thead><tbody>
+<tr><th>Workers Free</th><td>約3,750円〜</td><td>Supabase Pro 25ドル。SSRが無料枠内に収まるか測定する。</td></tr>
+<tr><th>Workers Paid</th><td>約4,500円〜</td><td>Supabase Pro 25ドル＋<a href="https://developers.cloudflare.com/workers/platform/pricing/">Workers 5ドル</a>。月5,000円までの余裕は約500円。</td></tr>
+</tbody></table></div>
+<p>どちらも<a href="https://cloud.google.com/run/pricing">Cloud Run</a>は無料枠内と仮定。実際は本番とstagingを合算し、通信・R2・コンテナ保管・監視・ドメイン・税・為替差も含める。従量課金に自動停止の保証はない。</p>
+<div class="example"><p><strong>月5,000円前後で内訳を確認し、月10,000円以上の見込みなら構成を見直す。</strong> 早めに対応できるよう、月8,000円の見込みで警告する案を検証する。通知だけでは超過を防げないため、公開前にインスタンス数の上限やログ収集量、負荷急増時の停止手順を確認する。</p></div>
         </section>
 
         <section id="comparison" aria-labelledby="comparison-title">
           <div class="section-head"><div><span class="num">4.3 / TRADE-OFFS</span><h2 id="comparison-title">選定理由・トレードオフ</h2></div></div>
           <p>理解容易性・保守性・変更容易性を最優先する。機能内で調査・修正・テストを完結させやすいことと、AIによる変更の影響範囲を追えることを採用判断に用いる。新構成が現行構成より優れるかは試作で比較する。</p>
           <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>領域</th><th>技術・方式</th><th>理由と検証事項</th></tr></thead><tbody>
-            <tr><th>構成</th><td>機能別モジュラーモノリス／単一デプロイ</td><td>機能単位の凝集を狙う。境界の維持と変更時の調査範囲を現行と比較する。</td></tr>
-            <tr><th>フレームワーク</th><td>TanStack Start</td><td>ReactのSSR、Server FunctionsとServer Routesを単一Workerで扱う候補。移行工数、SSRとクライアント遷移、認証を検証する。</td></tr>
+            <tr><th>構成</th><td>WebとAPIを独立デプロイ</td><td>Goの中は機能別モジュラーモノリスとする。独立した切り戻しに伴うAPIの版ずれを試す。</td></tr>
+            <tr><th>画面</th><td>TanStack Start</td><td>SSRとブラウザ遷移で公開情報、metadata、閲覧条件が一致するか確認する。</td></tr>
             <tr><th>UI</th><td>React・TypeScript・Tailwind CSS</td><td>現行の知識とUI資産を継続利用する。スタイルと画面の移植可能性を確認する。</td></tr>
-            <tr><th>実行・デプロイ</th><td>Cloudflare Workers・Wrangler</td><td>単一デプロイを維持する。カスタム入口でCronを扱い、ビルドと環境変数・bindingを確認する。</td></tr>
+            <tr><th>実行・デプロイ</th><td>WorkersとCloud Run東京</td><td>Goのコンテナを個別に更新できる。初回起動とSSRからAPIへの通信遅延を測る。</td></tr>
             <tr><th>DB配置</th><td>Supabase PostgreSQL（東京）</td><td>採用方針。新規プロジェクトのPostgreSQLバージョン、<code>uuidv7()</code>、移行・バックアップ・費用を確認する。</td></tr>
-            <tr><th>DB接続・ORM</th><td>Cloudflare Hyperdrive・Prisma 7</td><td>接続方法は候補。<code>nodejs_compat</code>と<code>pg</code>用アダプター、リクエスト単位のクライアント生成、実行時接続とマイグレーション用の直接接続を検証する。行ロックと対話的トランザクションも確認する。</td></tr>
-            <tr><th>認証・検証</th><td>Better Auth・Google OAuth・Zod</td><td>現行方式の継続を基本とする。セッション、OAuth callback、Server FunctionsとServer Routesの入力検証・認可を移行先で確認する。</td></tr>
+            <tr><th>DB接続</th><td>Go・pgx・sqlc候補</td><td>Cloud Runの最大インスタンス数と接続プールの積をDBの接続枠に収める。行ロックと再試行を検証する。</td></tr>
+            <tr><th>認証</th><td>Supabase Auth候補</td><td>Googleログイン、セッション更新、Go側での本人確認と退会状態の反映を試す。</td></tr>
             <tr><th>保存・画像</th><td>Cloudflare R2・Cloudflare Images</td><td>現行連携の継続を基本とする。アップロード、配信、非公開ファイルの権限とキャッシュを確認する。</td></tr>
             <tr><th>決済</th><td>Stripe Checkout・Connect</td><td>現行連携を維持する想定。初回公開の対象外とし、将来の移行時に署名、冪等性、返金・通知再送を検証する。</td></tr>
-            <tr><th>定期処理</th><td>Cloudflare Cron Triggers</td><td>現行方式を継続する想定。単一Workerの<code>scheduled</code>入口から機能別serviceを呼び、再試行と監視を確認する。</td></tr>
-            <tr><th>監視</th><td>OpenTelemetry・New Relic</td><td>New Relicを監視先として採用する方針。Workersのログ・トレースをOpenTelemetry形式（OTLP）で送り、ブラウザも監視する。HTTP・Cron・Webhookの失敗検知、通知、個人情報の除外、収集量と費用を検証する。現行実装への導入は未確認。</td></tr>
-            <tr><th>テスト・CI/CD</th><td>Vitest・Playwright・GitHub Actions</td><td>現行の道具を継続する。機能内の業務テストと投稿から閲覧までの動作確認を移行先で成立させる。</td></tr>
-            <tr><th>API契約</th><td>OpenAPI・Orvalは要否を再評価</td><td>アプリ内のServer Functionsだけなら型付きRPCで足りる可能性がある。外部公開APIやWebhookの契約・クライアント生成、既存のOpenAPI利用箇所を確認して残す範囲を決める。</td></tr>
+            <tr><th>定期処理</th><td>Cloud Scheduler・Cloud Run Jobs候補</td><td>退会や削除再試行をGo側に集め、重複起動への耐性と費用を確認する。</td></tr>
+            <tr><th>監視</th><td>OpenTelemetry・New Relic</td><td>New Relicを監視先として採用する方針。WorkersとGo APIのログ・トレースをOpenTelemetry形式（OTLP）で送り、ブラウザも監視する。HTTP・Cron・Webhookの失敗検知、通知、個人情報の除外、収集量と費用を検証する。現行実装への導入は未確認。</td></tr>
+            <tr><th>テスト・CI/CD</th><td>go test・Vitest・Playwright・GitHub Actions</td><td>現行の道具を継続する。機能内の業務テストと投稿から閲覧までの動作確認を移行先で成立させる。</td></tr>
+            <tr><th>API契約</th><td>REST・OpenAPI</td><td>型生成と契約差分のCIを検証する。旧Webから新APIを呼べる期間を設ける。</td></tr>
           </tbody></table></div>
-          <p class="source-note">HyperdriveはSupabaseのPostgreSQLへ直接接続する経路で、Supabase JavaScriptクライアントを通す方式とは異なる。Hyperdriveは対象となる読み取りクエリを既定でキャッシュするため、公開範囲や更新直後の表示にはキャッシュ無効化または適切な分離を検討する。Prismaの実装手順は使用バージョンで変わるため、現行のPrisma 7で試作する。参照：<a href="https://developers.cloudflare.com/workers/databases/third-party-integrations/supabase/">CloudflareのSupabase接続ガイド</a>、<a href="https://www.prisma.io/docs/guides/v7/deployment/cloudflare-workers">Prisma ORM v7のWorkersガイド</a>、<a href="https://developers.cloudflare.com/hyperdrive/get-started/">Hyperdriveの接続とキャッシュ</a>、<a href="https://supabase.com/docs/guides/database/prisma">SupabaseのPrisma接続ガイド</a>、<a href="https://www.postgresql.org/docs/18/functions-uuid.html">PostgreSQL 18のUUID関数</a>。</p>
+          <p class="source-note">単一Worker案のHyperdrive・Prismaは新APIの前提から外す。既存DBの移行方法は別途検証する。</p>
           <p class="source-note">監視の参照：<a href="https://developers.cloudflare.com/observability/export/opentelemetry/">CloudflareのOpenTelemetryエクスポート</a>。Workersのログ・トレースはNew Relicへ送信できる。Workersの基盤メトリクスは同じ経路では送れないため、必要な指標の収集方法を別途確認する。</p>
         </section>
 
@@ -2720,26 +2685,26 @@
           <div class="section-head"><div><span class="num">4.4 / QUESTIONS</span><h2 id="review-title">相談事項と検証方法</h2></div></div>
           <div class="capability-grid">
             <div class="card"><h3>変更範囲を局所化できるか？</h3><p>作品の投稿・編集・公開・閲覧を変更するとき、<code>features/projects</code>と入口の少数ファイルを追えば影響を説明できるか。現行構成と所要時間・変更ファイル数を比較する。</p></div>
-            <div class="card"><h3>入口ごとの認可は一致するか？</h3><p>SSR、Server Function、Server Route、一覧・検索で公開範囲を揃えつつ、編集・取得・販売の操作別条件を検証する。</p></div>
-            <div class="card"><h3>DB接続と整合性は成立するか？</h3><p>Supabase東京、Hyperdrive、Prismaの組み合わせ、<code>uuidv7()</code>、マイグレーション、トランザクション、行ロックを確認する。</p></div>
+            <div class="card"><h3>認可は一致するか？</h3><p>SSR、ブラウザ遷移、API直接呼び出しで同じ閲覧条件を適用できるか。</p></div>
+            <div class="card"><h3>DB接続は安定するか？</h3><p>Goから東京DBへの接続数、行ロック、同時更新とタイムアウトを確認する。</p></div>
             <div class="card"><h3>外部入口をどう保つか？</h3><p>PDF配信のRange・取得権・キャッシュ、Stripe Webhookの署名・冪等性、Cronの定期処理を単一Workerで扱えるか確認する。</p></div>
-            <div class="card"><h3>OpenAPI・Orvalはどこに必要か？</h3><p>内部画面用の型付きServer Functionsと、外部APIの契約管理を分けて考える。既存の生成コードと外部利用者を調べてから採否を決める。</p></div>
+            <div class="card"><h3>個別に切り戻せるか？</h3><p>WebとAPIが異なる版でも、OpenAPIの契約とDBの互換性を維持できるか。</p></div>
             <div class="card"><h3>何を初回公開までに作るか？</h3><p>作品の記録・発見・共有を優先し、有料販売は対象外とする既存方針を維持する。作品の複数出典と無料編み図の扱いは既存要件に沿って決める。</p></div>
           </div>
           <h3 class="subhead">全面移行前の垂直試作（未実施）</h3>
-          <p>作品の投稿・編集・公開・閲覧を、画面からDB・R2までつなぐ。TanStack StartのSSR、Google OAuthを含む認証、操作別認可、機能内のテストの局所性を確認する。公開・非公開の一覧と詳細、キャッシュ、更新直後の表示、画像保存・配信までを同じ試作で検証する。</p>
-          <p>並行してSupabase東京の実バージョンと<code>uuidv7()</code>、Hyperdrive経由のPrisma接続、直接接続を使うマイグレーション、トランザクションと行ロックを試す。Hyperdriveの読み取りキャッシュも含め、公開範囲の変更が直後の一覧・詳細・検索に反映されることを確認する。公開前にPDF配信、Cron、Stripe Webhookの入口も最小構成で確認し、現行構成と理解容易性・変更容易性・運用負荷を比較してから全面移行を判断する。</p>
+          <p>最初はDBなしで、Workersの画面からTerraformで用意したCloud Run上のGo APIに接続する。次にSupabase東京とR2を追加し、作品の投稿から共有URLの匿名閲覧までを試す。</p>
+          <p>公開直後の表示、非公開への変更、認証、画像保存失敗を試し、Web・API別の応答時間と全環境の月額見込みを記録する。</p>
         </section>
 
         <section id="terraform" aria-labelledby="terraform-title">
           <div class="section-head">
-            <div><span class="num">4.5 / INFRASTRUCTURE AS CODE</span><h2 id="terraform-title">CloudflareでTerraformを使えるか</h2></div>
-            <p>2026-12-28調査。公式仕様を現行構成と今後のTanStack Start・Supabase構成に照合。</p>
+            <div><span class="num">4.5 / INFRASTRUCTURE AS CODE</span><h2 id="terraform-title">Terraformで管理する範囲</h2></div>
+            <p>新MVPの管理分担案と、既存のCloudflare設定に関する調査記録。</p>
           </div>
-          <div class="example"><p><strong>結論：導入可能。まずCloudflareの基盤から段階的に採用する案を推奨。</strong>R2・DNS・AccessをTerraformで管理し、アプリのビルド・配信はWranglerで行う。Hyperdriveも管理対象にできる。Terraformの導入はTanStack Startへの移行とは独立して進められる。<a href="https://developers.cloudflare.com/terraform/">[公式概要]</a></p></div>
+          <div class="example"><p>Terraformで<a href="https://docs.cloud.google.com/run/docs/deploy-functions?hl=en">Cloud Run</a>のサービス設定、実行用サービスアカウント、IAM、R2、DNSを管理する案。GitHub ActionsでGoのイメージとWebを個別に配信し、Terraformが旧イメージに戻さないことを検証する。</p></div>
           <p class="source-note">文書調査による判定。実アカウントの契約・権限・既存設定、アプリ本体との接続、plan／applyは未検証。現行構成は第3部、新構成は第4部の方針・候補を前提とする。導入完了や全機能の対応保証を意味しない。</p>
 
-          <h3 class="subhead">構成要素ごとの対応範囲</h3>
+          <h3 class="subhead">Cloudflare関連の調査記録（旧案のHyperdrive・Cronも含む）</h3>
           <div class="matrix-wrap"><table class="tradeoff matrix" aria-label="Terraformの対応範囲とAmiLoopでの管理案">
             <thead><tr><th scope="col">対象</th><th scope="col">対応・公式根拠</th><th scope="col">AmiLoopでの管理案・条件</th></tr></thead>
             <tbody>
@@ -2750,13 +2715,13 @@
               <tr><th scope="row">Worker・Bindings・配信</th><td>対応。<code>cloudflare_worker</code>、<code>cloudflare_worker_version</code>、<code>cloudflare_workers_deployment</code>。<a href="https://developers.cloudflare.com/workers/platform/infrastructure-as-code/">[公式IaCガイド]</a></td><td>初期はWranglerで管理。現行OpenNextと移行候補のTanStack Startそれぞれのビルド工程を維持する。Terraformで配信する場合も、成果物・アセット・互換性設定・Bindingsを用意する工程は別途必要。</td></tr>
               <tr><th scope="row">Cron Triggers</th><td>対応。<a href="https://github.com/cloudflare/terraform-provider-cloudflare/blob/main/docs/resources/workers_cron_trigger.md"><code>cloudflare_workers_cron_trigger</code></a>。</td><td>初期はWranglerに残す。スケジュールを二重定義しない。削除再試行・通知配送の実装や監視はTerraform導入とは別に検証する。</td></tr>
               <tr><th scope="row">Images・Email・監視連携</th><td>必要な製品設定・API項目を特定してから対応を判定する。</td><td>WorkerのBinding、送信ドメイン、OTLPの送信先・認証、New Relic側の設定を分けて棚卸しする。これらの全面的なIaC化は今回の調査では未確定。</td></tr>
-              <tr><th scope="row">Supabase・Prisma・Stripe・Google OAuth</th><td>Cloudflare Providerだけでは一括管理できない。</td><td>各サービスのProvider／APIは別調査。Supabase東京のDB作成・バックアップと、Prismaのスキーマ変更・データ移行を分ける。マイグレーションは直接接続を使う専用工程で実行する。</td></tr>
+              <tr><th scope="row">Supabase・SQL・Stripe・Google OAuth</th><td>Cloudflare Providerだけでは一括管理できない。</td><td>各サービスのProvider／APIは別調査。Supabase東京のDB作成・バックアップと、SQLのスキーマ変更・データ移行を分ける。マイグレーションは直接接続を使う専用工程で実行する。</td></tr>
             </tbody>
           </table></div>
 
           <h3 class="subhead">TerraformとWranglerの分担案</h3>
           <div class="capability-grid">
-            <div class="card"><h3>Terraform：基盤の構成と変更履歴</h3><p>DNS・TLS・R2・Access、採用時のHyperdriveを宣言する。環境別のバケット名・IDをoutputにし、Wrangler設定へ渡す。PRでplanの変更内容を確認してから反映する。</p></div>
+            <div class="card"><h3>Terraformで管理する基盤</h3><p>Google CloudとCloudflareの設定を環境別に管理する。PRでplanを確認し、applyは手動承認とする。</p></div>
             <div class="card"><h3>Wrangler：アプリと実行設定</h3><p>ビルド成果物・静的アセット・Bindings・互換性設定・Cron・WorkerのRoute／Custom Domainを管理する。SecretsはCIの秘密情報から注入する。Terraformの出力と参照先が一致することをCIで確認する。</p></div>
           </div>
           <p class="source-note">同じ設定をTerraform・Wrangler・ダッシュボードで二重管理しない。公式にはWorker本体だけTerraform、Version／DeploymentはWranglerという分担も案内されている。初期は基盤に範囲を絞り、必要になってから拡張する。参照：<a href="https://developers.cloudflare.com/terraform/best-practices/">管理原則</a>、<a href="https://developers.cloudflare.com/workers/platform/infrastructure-as-code/">WorkersのIaC</a>。</p>
@@ -2771,9 +2736,9 @@
 
           <h3 class="subhead">第5部のリリース計画に組み込む検証案（未実施）</h3>
           <ol>
-            <li><strong>P0：</strong>stagingの設定・契約・API権限を棚卸しし、各設定の管理元を決める。検証用R2バケット一つで作成とWorkerからの参照を試す。HyperdriveはSupabase接続の試作に合わせて検証する。</li>
+            <li><strong>P0：</strong>検証用Cloud RunにGo APIを配置し、Webからの疎通と更新後のplanを確認する。</li>
             <li><strong>P1：</strong>環境別stateとCI認証を整え、既存資産をimportする。<code>terraform fmt -check</code>、<code>terraform validate</code>、<code>terraform plan</code>を実行し、引き継ぎ時に意図しない更新・再作成・削除がない状態にする。</li>
-            <li><strong>P1：</strong>stagingで基盤変更とWrangler再デプロイ後にplanが差分なしになることを確認する。公開／非公開画像、PDFの許可／拒否、Access、Cron、Webhook、Hyperdriveのキャッシュと更新直後の整合性を検証する。</li>
+            <li><strong>P1：</strong>stagingで基盤変更とWrangler再デプロイ後にplanが差分なしになることを確認する。公開／非公開画像、PDFの許可／拒否、Access、定期処理、Webhook、APIのキャッシュと更新直後の整合性を検証する。</li>
             <li><strong>本番展開前：</strong>PRのplanレビュー、承認後のapply、定期的な差分検出、stateと業務データそれぞれの復元手順を整える。Images・Email・監視等へ対象を広げる時期は必要性に応じて決める。</li>
           </ol>
           <p class="source-note">参考：<a href="https://developers.cloudflare.com/terraform/configure-resources/bring-existing-configuration-into-terraform/">既存構成の取り込み</a>、<a href="https://developers.cloudflare.com/terraform/versioning-with-git/recommended-workflow/">公式CIワークフロー</a>。上記の分担・導入順序はAmiLoop向けの提案であり、確定済みの公開条件ではない。</p>
@@ -2812,7 +2777,7 @@
           </figure>
           <div class="matrix-wrap" style="margin-top: 16px"><table class="tradeoff matrix"><thead><tr><th>フェーズ</th><th>作業内容</th><th>優先度</th><th>次へ進むための成果</th></tr></thead><tbody>
                   <tr><th>1</th><td>初回公開範囲の確定</td><td>P0</td><td>作品の記録・発見・共有の必須体験と公開判定を確定</td></tr>
-                  <tr><th>2</th><td>新アーキテクチャの技術検証</td><td>P0</td><td>検証用アプリでWorker・DB・SSR・認可を試す</td></tr>
+                  <tr><th>2</th><td>新アーキテクチャの技術検証</td><td>P0</td><td>検証用アプリでWorker・Go API・DB・SSR・認可を試す</td></tr>
                   <tr><th>3</th><td>設計ルールの確定・移行判断</td><td>P0</td><td>全面移行・部分移行・構成再検討を選ぶ</td></tr>
                   <tr><th>4</th><td>公開対象機能の移行</td><td>P1</td><td>選んだ構成で必須機能を実装・再利用・確認</td></tr>
                   <tr><th>5</th><td>本番環境・運用の整備</td><td>P1</td><td>デプロイ・監視・通知・復旧を整える</td></tr>
@@ -2828,23 +2793,23 @@
           <p>作業IDを依存関係の参照に使う。状態は本資料で確認できる範囲の初期値であり、現行構成に同種の機能があっても新構成での確認済みとはしない。実施時に「検証中」「確認済み」へ更新する。</p>
           <div class="matrix-wrap"><table class="tradeoff matrix release-work"><thead><tr><th>作業ID</th><th>優先度</th><th>作業内容</th><th>成果物</th><th>完了条件</th><th>依存関係</th><th>状態</th></tr></thead><tbody>
                 <tr><td>P0-01</td><td>P0</td><td>初回公開範囲と完了条件を確定</td><td>必須・任意・対象外の一覧</td><td>作品公開・URL共有・未ログイン閲覧を必須、無料編み図を任意、有料販売を対象外として判定項目を記録</td><td>なし</td><td>未着手</td></tr>
-                <tr><td>P0-02</td><td>P0</td><td>TanStack Start on Workersを検証</td><td>検証用アプリの起動・デプロイ記録</td><td>SSR、Server Functions、Server RoutesがWorker上で動き、直接アクセスと画面遷移を確認</td><td>なし（P0-01と並行可）</td><td>未着手</td></tr>
+                <tr><td>P0-02</td><td>P0</td><td>WebとGo APIの疎通</td><td>Terraform設定・デプロイ記録</td><td>DBなしでWorkersのSSRからCloud RunのGET /healthを呼び、各アプリを個別に更新できる</td><td>P0-01と並行可</td><td>未着手</td></tr>
                 <tr><td>P0-03</td><td>P0</td><td>Supabase東京と既存スキーマを検証</td><td>DB互換性・移行差分の記録</td><td>東京DBのPostgreSQL版、uuidv7()の可否、既存マイグレーションの適用結果を記録</td><td>なし（P0-02と並行可）</td><td>未着手</td></tr>
-                <tr><td>P0-04</td><td>P0</td><td>Hyperdrive・Prismaを検証</td><td>接続・整合性の試験結果</td><td>Workerから接続し、トランザクション・行ロック・公開範囲変更後の読み取りを確認</td><td>P0-03</td><td>未着手</td></tr>
+                <tr><td>P0-04</td><td>P0</td><td>Go・pgxを検証</td><td>接続・整合性の試験結果</td><td>Cloud Runから接続し、トランザクション・行ロック・公開範囲変更後の読み取りを確認</td><td>P0-02、P0-03</td><td>未着手</td></tr>
                 <tr><td>P0-05</td><td>P0</td><td>作品の登録・編集・公開・閲覧を垂直試作</td><td>新アーキテクチャの検証用アプリ</td><td>認可・SSR・DB接続に加え、同一キーの再送と二重登録防止を試し、開発者が処理と変更箇所を説明できる</td><td>P0-01、P0-02、P0-04</td><td>未着手</td></tr>
                 <tr><td>P0-06</td><td>P0</td><td>機能別モジュールの設計ルールを確定</td><td>責務・依存関係・テスト配置の短い規約</td><td>画面・入口・業務処理・データアクセスの境界と機能間依存を試作コードで説明できる</td><td>P0-05</td><td>未着手</td></tr>
                 <tr><td>P0-07</td><td>P0</td><td>新構成への移行可否を判断</td><td>全面・部分・再検討の判断記録</td><td>現行構成との理解・変更容易性と検証結果を比較し、採用範囲と保留事項を記録</td><td>P0-05、P0-06</td><td>未着手</td></tr>
-                <tr><td>P1-F01</td><td>P1</td><td>Better Auth・Google OAuth、プロフィール・退会を整備</td><td>認証・アカウント導線</td><td>登録・ログイン・プロフィール編集・退会の必要な操作が選定構成で動き、権限を確認</td><td>P0-07</td><td>未着手</td></tr>
+                <tr><td>P1-F01</td><td>P1</td><td>認証方式の選定・Google OAuth、プロフィール・退会を整備</td><td>認証・アカウント導線</td><td>登録・ログイン・プロフィール編集・退会の必要な操作が選定構成で動き、権限を確認</td><td>P0-07</td><td>未着手</td></tr>
                 <tr><td>P1-F02</td><td>P1</td><td>作品の投稿・編集・削除・公開範囲を整備</td><td>作品の管理機能</td><td>所有者だけが変更でき、公開・非公開の切替と削除結果が画面とDBに一致</td><td>P1-F01</td><td>未着手</td></tr>
                 <tr><td>P1-F03</td><td>P1</td><td>画像アップロードとR2連携を整備</td><td>画像保存・配信経路</td><td>投稿画像を保存・表示でき、非公開画像の直接参照防止、削除待ちの再紐づけ禁止、R2部分失敗と期限切れ回収を確認</td><td>P1-F02</td><td>未着手</td></tr>
                 <tr><td>P1-F04</td><td>P1</td><td>作品一覧・検索・詳細・URL共有を整備</td><td>発見・共有の画面</td><td>公開作品を未ログインで探して共有URLから閲覧でき、非公開作品は露出しない</td><td>P1-F02、P1-F03</td><td>未着手</td></tr>
                 <tr><td>P1-F05</td><td>P1</td><td>編み図の出典情報を管理</td><td>作品に紐づく出典表示</td><td>出典を登録・編集・表示でき、公開作品の閲覧者が制作情報と出典を確認できる</td><td>P0-01、P1-F02</td><td>未着手</td></tr>
                 <tr><td>P1-F06</td><td>P1</td><td>通報・ブロック・最低限の運営管理を整備</td><td>安全性と対応の導線</td><td>通報の受付、必要な表示制御、管理者限定の対応操作を確認</td><td>P1-F01、P1-F02</td><td>未着手</td></tr>
-                <tr><td>P1-O01</td><td>P1</td><td>本番Worker・DB・R2・Secretsを分離</td><td>本番環境設定</td><td>本番と検証環境の接続先・保存先・Secretsが分かれ、設定一覧を確認</td><td>P0-07</td><td>未着手</td></tr>
-                <tr><td>P1-O02</td><td>P1</td><td>CI・デプロイ・DB移行・ロールバックを整備</td><td>GitHub Actions・Wrangler手順書</td><td>ビルド、移行とアプリ版の互換性確認、デプロイ、切戻しを検証環境で通す</td><td>P1-O01</td><td>未着手</td></tr>
+                <tr><td>P1-O01</td><td>P1</td><td>本番Worker・Cloud Run・DB・R2・Secretsを分離</td><td>本番環境設定</td><td>本番と検証環境の接続先・保存先・Secretsが分かれ、設定一覧を確認</td><td>P0-07</td><td>未着手</td></tr>
+                <tr><td>P1-O02</td><td>P1</td><td>CI・デプロイ・DB移行・ロールバックを整備</td><td>Web・Go API別のGitHub Actions手順書</td><td>ビルド、移行とアプリ版の互換性確認、デプロイ、切戻しを検証環境で通す</td><td>P1-O01</td><td>未着手</td></tr>
                 <tr><td>P1-O03</td><td>P1</td><td>DB・R2のバックアップと復元を検証</td><td>バックアップ・復元手順書</td><td>両方の復元を検証環境で実行し、復元対象と所要手順を記録</td><td>P1-O01</td><td>未着手</td></tr>
                 <tr><td>P1-O04</td><td>P1</td><td>New Relicのブラウザ監視を導入</td><td>ブラウザ監視画面</td><td>本番相当の画面表示・遷移・JavaScriptエラーを確認し、送信情報を点検</td><td>P1-O01、P1-F04</td><td>未着手</td></tr>
-                <tr><td>P1-O05</td><td>P1</td><td>Workerログ・トレースをOpenTelemetry経由で転送</td><td>New RelicのWorker監視画面</td><td>HTTP・Cron・Webhookの代表イベントがNew Relicで確認でき、機密情報を送らない</td><td>P1-O01、P1-O02</td><td>未着手</td></tr>
+                <tr><td>P1-O05</td><td>P1</td><td>Worker・Go APIログ・トレースをOpenTelemetry経由で転送</td><td>New RelicのWorker監視画面</td><td>HTTP・Cron・Webhookの代表イベントがNew Relicで確認でき、機密情報を送らない</td><td>P1-O01、P1-O02</td><td>未着手</td></tr>
                 <tr><td>P1-O06</td><td>P1</td><td>死活監視・障害通知・対応手順を整備</td><td>アラート設定・障害対応手順書</td><td>停止や代表的な失敗を検知して通知でき、個人運用での初動と連絡先を記載</td><td>P1-O04、P1-O05</td><td>未着手</td></tr>
                 <tr><td>P1-Q01</td><td>P1</td><td>認証・認可・漏洩・主要E2Eを検証</td><td>テスト結果と不具合一覧</td><td>投稿から共有まで通し、非公開Patternの情報・PDF・画像を保護し、コミット結果不明と再試行上限、有料販売経路の無効を確認</td><td>P1-F01〜P1-F06、P1-O01</td><td>未着手</td></tr>
                 <tr><td>P1-Q02</td><td>P1</td><td>規約・プライバシー・問い合わせを確認</td><td>公開文面と問い合わせ窓口</td><td>公開画面から確認でき、連絡を受け取れることを確認</td><td>P0-01（機能整備と並行可）</td><td>未着手</td></tr>
@@ -2860,7 +2825,7 @@
 
         <section id="release-prototype" aria-labelledby="release-prototype-title">
           <div class="section-head"><div><span class="num">5.3 / FIRST DELIVERABLE</span><h2 id="release-prototype-title">最初の成果物：検証用アプリ</h2></div></div>
-          <p>最初に形にする成果物は、TanStack Start・Cloudflare Workers・Supabase東京・Hyperdrive・Prismaを使った小規模な検証用アプリ。作品の登録・編集・公開・閲覧を画面からDBまで通す。検証環境での成果であり、本番移行の完了とは扱わない。</p>
+          <p>第一段階はDBを使わず、WebからGo APIの稼働状態を表示する。第二段階はSupabase東京とR2をつなぎ、作品の登録・編集・公開・閲覧を試す。以下は第二段階までの評価項目。</p>
           <div class="capability-grid">
             <div class="card"><h3>実行</h3><p>Cloudflare Workersに配置し、SSRとブラウザ内の画面遷移の両方で作品を閲覧できる。</p></div>
             <div class="card"><h3>責務と理解</h3><p>画面・業務処理・データアクセスが分かれ、開発者自身が処理の流れと変更箇所を説明できる。</p></div>
@@ -2877,7 +2842,7 @@
             <tr><th>発見・出典</th><td>未ログインユーザーが公開作品を探し、制作情報と編み図の出典を閲覧できる。</td></tr>
             <tr><th>保護</th><td>非公開情報への不正アクセスを防ぎ、公開範囲の変更が一覧・詳細・検索へ反映される。</td></tr>
             <tr><th>販売の停止</th><td>有料販売、購入、決済、売上管理の経路が初回公開では無効である。</td></tr>
-            <tr><th>運用</th><td>New Relicのブラウザ監視、OpenTelemetry経由のWorkerログ・トレース、死活監視と障害通知、DB・R2のバックアップと復元手順を確認できる。</td></tr>
+            <tr><th>運用</th><td>New Relicのブラウザ監視、OpenTelemetry経由のWorker・Go APIログ・トレース、死活監視と障害通知、DB・R2のバックアップと復元手順を確認できる。全環境の月額見込みが1万円未満であることを確認する。</td></tr>
             <tr><th>品質</th><td>少人数のクローズドテストを終え、公開を妨げる重大な不具合が残っていない。</td></tr>
           </tbody></table></div>
           <p class="source-note">監視方針はNew Relic。<a href="https://docs.newrelic.com/docs/browser/browser-monitoring/installation/install-browser-monitoring-agent/">ブラウザ監視の導入</a>と<a href="https://developers.cloudflare.com/workers/observability/opentelemetry-export/">WorkersのOpenTelemetryエクスポート</a>は別経路として検証する。Workers基盤メトリクスはこのOpenTelemetry経路では送れないため、死活監視の方法を別途決める。いずれも現時点で導入済みとは扱わない。</p>
@@ -2890,7 +2855,7 @@
 
         <section id="detail-authz" aria-labelledby="detail-authz-title">
           <div class="section-head"><div><span class="num">6.1 / AUTHORIZATION</span><h2 id="detail-authz-title">認可処理の設計</h2></div></div>
-          <p>認証は<code>infrastructure/auth</code>でBetter Authのセッションを確認する。認可は各機能のPolicyで操作ごとに判断する。クライアントが送ったユーザーIDは本人確認に使わず、セッションのIDからDB上のロールと退会状態を読み直してActorを作る。画面の表示制御は案内のためのもので、Server Functions、Server Routes、SSRのデータ取得では必ずサーバー側で判定する。</p>
+          <p>Go APIで認証情報を検証し、DBからロールと退会状態を読み、操作ごとに権限を判定する。クライアント指定のユーザーIDは本人確認に使わない。</p><p class="source-note">第6部のTypeScript・Prismaのコードは単一Worker案の参考例。Goでは認可条件とトランザクション境界を引き継ぎ、実装は書き直す。</p>
           <div class="example"><p><strong>現行実装：</strong><code>lib/auth/current-user.ts</code>はBetter AuthのセッションからUserを再取得し、<code>ACTIVE</code>を確認する。一方、作品の一覧・詳細・更新の条件は画面とAPIに分かれ、<code>app/api/projects/[id]/route.ts</code>の詳細応答は関連Patternの<code>id</code>と<code>title</code>を選択している。公開作品に非公開Patternが紐づく場合、画面でリンクを隠してもAPI応答に情報が残り得るため、新構成では公開用の出力項目をPolicyを通した投影に限定する。</p></div>
           <h3 class="subhead">Actor、Policy、入口の例（設計例・未実装）</h3>
           <pre class="design-code"><code>type Actor =
@@ -2953,8 +2918,8 @@ export const getProject = createServerFn({ method: &#x27;GET&#x27; })
           </tbody></table></div>
           <p class="source-note">上表は操作別の案。公開状態、所有権、<code>PatternPurchase.status=ACTIVE</code>、Userの<code>accountStatus</code>、<code>isHidden</code>/<code>hiddenReason</code>、管理者権限は別の条件として扱う。販売・売上の操作は初回公開で無効にし、P2で再検証する。現行のPDF仕様は運営停止時の作者・取得者遮断と、管理者だけでは閲覧不可を定めている。</p>
           <h3 class="subhead">公開作品と非公開編み図の境界</h3>
-          <p><code>Project.patternId</code>はサーバー内部の参照として保持できるが、公開作品のDTO・SSR HTML・Server Functionの結果・検索インデックスへ無条件に含めない。関連Patternがその閲覧者に公開可能なときだけ、明示的な公開用<code>{ id, title, href }</code>を組み立てる。非公開・運営非表示なら関連Patternの有無も含めて返さず、PDF key・URLはどの公開DTOにも載せない。外部出典は別の<code>ProjectExternalLink</code>として、表示許可を確認する。</p>
-          <p>セッション・権限・取得権・非公開データはキャッシュ無効のHyperdrive接続で読み、SSR・Server Function・Server Routeの本人依存応答は<code>Cache-Control: no-store</code>を基本とする。公開ページでも閲覧者ごとに結果が変わるなら共有キャッシュへ載せない。R2のPDF bucketは直接公開しない。現行の公開画像bucketではURLを知る人のアクセスを止められないため、下書き画像や非公開作品を保護するなら非公開bucketと認可付き配信、または公開時だけ別配置する方法を試作で決める。公開済みURLとCDNキャッシュを後から完全に取り消せるとは扱わない。</p>
+          <p><code>Project.patternId</code>はサーバー内部の参照として保持できるが、公開作品のDTO・SSR HTML・Go APIの応答・検索インデックスへ無条件に含めない。関連Patternがその閲覧者に公開可能なときだけ、明示的な公開用<code>{ id, title, href }</code>を組み立てる。非公開・運営非表示なら関連Patternの有無も含めて返さず、PDF key・URLはどの公開DTOにも載せない。外部出典は別の<code>ProjectExternalLink</code>として、表示許可を確認する。</p>
+          <p>セッション・権限・取得権・非公開データはGo APIからDBへの問い合わせで読み、SSR・APIの本人依存応答は<code>Cache-Control: no-store</code>を基本とする。公開ページでも閲覧者ごとに結果が変わるなら共有キャッシュへ載せない。R2のPDF bucketは直接公開しない。現行の公開画像bucketではURLを知る人のアクセスを止められないため、下書き画像や非公開作品を保護するなら非公開bucketと認可付き配信、または公開時だけ別配置する方法を試作で決める。公開済みURLとCDNキャッシュを後から完全に取り消せるとは扱わない。</p>
           <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>認可テスト</th><th>期待する結果</th></tr></thead><tbody>
             <tr><th>未ログイン・別会員・所有者</th><td>下書き作品は所有者のみ。検索と詳細の結果が一致する。</td></tr>
             <tr><th>公開Project＋非公開Pattern</th><td>第三者のSSR・API・検索結果にPatternのID・タイトル・PDF key/URLが現れない。</td></tr>
@@ -3087,7 +3052,7 @@ async function createProject(actor: ActiveActor, input: CreateProjectInput) {
 
         <section id="detail-errors" aria-labelledby="detail-errors-title">
           <div class="section-head"><div><span class="num">6.4 / RECOVERY</span><h2 id="detail-errors-title">エラー処理・再試行・障害復旧の設計</h2></div></div>
-          <p>Serviceは業務エラーのコードと安全な表示文だけを返し、Server Function・Server Routeの入口でHTTPへ変換する。両入口は同じ対応表を使う。SSRの閲覧不可は404表示へ変換し、リソースの存在を推測させない。画面には次に取れる行動を示す。</p>
+          <p>Serviceは業務エラーのコードと安全な表示文だけを返し、Go APIの入口でHTTPへ変換する。各機能は同じ対応表を使う。SSRの閲覧不可は404表示へ変換し、リソースの存在を推測させない。画面には次に取れる行動を示す。</p>
           <div class="matrix-wrap"><table class="tradeoff matrix design-table"><thead><tr><th>分類</th><th>HTTP</th><th>アプリコード</th><th>画面表示と再試行</th></tr></thead><tbody>
             <tr><th>入力不正</th><td>400</td><td>INVALID_INPUT</td><td>入力箇所を示す。修正後に送信。</td></tr>
             <tr><th>未認証</th><td>401</td><td>AUTH_REQUIRED</td><td>ログイン案内。自動再試行しない。</td></tr>
@@ -3108,36 +3073,21 @@ async function createProject(actor: ActiveActor, input: CreateProjectInput) {
         <section id="detail-validation" aria-labelledby="detail-validation-title">
           <div class="section-head"><div><span class="num">6.5 / IMPLEMENTATION</span><h2 id="detail-validation-title">ディレクトリ構成と検証計画</h2></div></div>
           <p>第4部の機能別構成を保ち、必要な責務だけを追加する。以下は配置案であり、全機能に同じレイヤーやファイル数を強制しない。</p>
-          <pre class="directory-tree" aria-label="詳細設計を反映したディレクトリ案">src/
-├── routes/                              # SSR画面・Server Routes・PDF配信
-├── features/
-│   ├── projects/
-│   │   ├── policy.server.ts              # 閲覧・編集・削除の条件
-│   │   ├── service.server.ts             # 作品登録と単一DBトランザクション
-│   │   ├── repository.server.ts          # ProjectのDB操作
-│   │   ├── server-functions.ts           # アプリ内の入口
-│   │   ├── public.ts                     # 他機能へ公開する必要最小限の操作
-│   │   └── service.test.ts
-│   ├── patterns/                         # Pattern・PDF・取得権のPolicy
-│   ├── uploads/                          # UploadAssetの状態と公開操作
-│   └── moderation/                       # 通報・非表示の専用操作
-├── shared/
-│   ├── idempotency/                      # 操作キーと結果の記録
-│   └── errors/                           # 業務エラーとHTTP変換表
-└── infrastructure/
-    ├── auth/                             # Better Auth→Actor
-    ├── database/                         # Prisma・キャッシュ無効接続
-    └── storage/                          # R2・削除task</pre>
+          <pre class="design-code"><code>apps/api/internal/
+├── project/       作品のHTTP受付・認可・保存
+├── uploads/       ファイルの所有権・削除予約
+├── idempotency/   再送時の結果照会
+└── platform/      DB接続・認証検証・R2</code></pre>
           <div class="matrix-wrap"><table class="tradeoff matrix"><thead><tr><th>配置</th><th>責務と依存</th></tr></thead><tbody>
             <tr><th>Policy</th><td>Actorと操作から閲覧条件・更新条件を作る。HTTPやR2には依存しない。</td></tr>
             <tr><th>Service</th><td>ユースケースの手順とトランザクション境界を持ち、他機能の公開操作だけを呼ぶ。</td></tr>
-            <tr><th>Repository</th><td>Prismaクエリと件数確認を担当。業務上の可視範囲はPolicyの条件を受け取る。</td></tr>
-            <tr><th>公開インターフェース</th><td>Uploads・Idempotencyの<code>public.ts</code>等は必要な関数だけ公開し、内部Repositoryを隠す。</td></tr>
-            <tr><th>入口とエラー</th><td>Server Functions・Server Routesは検証・Actor取得・結果返却を担当し、共通変換表でエラーをHTTPへ写す。</td></tr>
-            <tr><th>テスト・CI</th><td>機能単位のテストを近くに置き、機能間の循環依存と他機能<code>repository.server.ts</code>へのimportをLint/CIで検出する。</td></tr>
+            <tr><th>Repository</th><td>SQL実行と件数確認を担当。業務上の可視範囲はPolicyの条件を受け取る。</td></tr>
+            <tr><th>公開インターフェース</th><td>Uploads・Idempotencyの公開インターフェース等は必要な関数だけ公開し、内部Repositoryを隠す。</td></tr>
+            <tr><th>入口とエラー</th><td>GoのHTTPハンドラーは検証・Actor取得・結果返却を担当し、共通変換表でエラーをHTTPへ写す。</td></tr>
+            <tr><th>テスト・CI</th><td>機能単位のテストを近くに置き、機能間の循環依存と他機能の内部実装への依存をLint/CIで検出する。</td></tr>
           </tbody></table></div>
           <div class="matrix-wrap" style="margin-top: 16px"><table class="tradeoff matrix"><thead><tr><th>段階</th><th>検証項目</th><th>完了の見方</th></tr></thead><tbody>
-            <tr><th>P0の垂直試作</th><td>Actor・公開/非公開・所有者更新、同じキーの再送、同時登録、複数画像の途中失敗</td><td>SSRとServer Functionで同じ認可結果になり、ProjectとUploadAssetと結果レコードが矛盾しない。</td></tr>
+            <tr><th>P0の垂直試作</th><td>Actor・公開/非公開・所有者更新、同じキーの再送、同時登録、複数画像の途中失敗</td><td>SSRとAPI直接呼び出しで同じ認可結果になり、ProjectとUploadAssetと結果レコードが矛盾しない。</td></tr>
             <tr><th>P1の機能移行</th><td>下書き画像の直接参照、画像削除競合、遅延PUT、R2部分失敗とCron回収</td><td>非公開情報が直接URLから漏れず、削除待ちを再紐づけできず、孤立objectを検知・回収できる。</td></tr>
             <tr><th>P1の品質確認</th><td>非公開Patternの参照漏洩、取得権失効、コミット結果不明、再試行上限、キャッシュ変化</td><td>SSR/API/検索/PDFで保護が一致し、結果不明時に同じキーで安全に確認・再開できる。</td></tr>
           </tbody></table></div>
@@ -3209,7 +3159,7 @@ async function createProject(actor: ActiveActor, input: CreateProjectInput) {
           </p>
           <details class="card" style="margin-top: 14px">
             <summary>既存資料の費用試算（再見積もり前の参考値）</summary>
-            <p class="source-note">以下はNeonを使う旧試算であり、採用方針のSupabase東京の見積もりではない。<a href="https://supabase.com/kb/faqs/platform/database-only-cost">Supabase公式のDBのみの費用</a>では、停止しないProプランの本番1プロジェクトが月25ドルから。旧試算と同じ1ドル＝150円ならDBだけで月3,750円となり、希望の月3,000円を超える。Worker、R2、stagingなどを含めて再見積もりする。</p>
+            <p class="source-note">以下はNeonを使う旧試算。新MVPの予算と基本料金は<a href="#candidates-title">第4部の今後の構成</a>を参照。</p>
             <p>
               既存資料は、公開初期を登録100人・月1万PV、成長例を月10万PV・R2計100GBと仮定。1ドル＝150円、30日、本番のみの試算で、前者が約3,638円／月、後者が約4,100円／月。Neon
               0.25CUの24時間稼働＝180CU時間を基本ケースとした。
@@ -3280,7 +3230,7 @@ async function createProject(actor: ActiveActor, input: CreateProjectInput) {
           <div class="example" style="margin-top: 14px">
             <p>
               <strong>確認待ち：</strong
-              >productionの配信・監視構成、独立リリースの優先度、性能目標と実測値、現在の月額費用。これらは資料上で仮定しない。
+              >productionの配信・監視構成、独立リリースの検証結果、性能目標と実測値、現在の月額費用。これらは資料上で仮定しない。
             </p>
           </div>
         </section>
